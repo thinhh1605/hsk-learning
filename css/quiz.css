@@ -169,3 +169,109 @@
         padding: 20px;
     }
 }
+/* CHỌN DẠNG BÀI TẬP */
+
+.exercise-type-select {
+    margin: 20px 0;
+}
+
+.exercise-type-select label {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ĐIỀN TỪ */
+
+.fill-answer-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    font-size: 26px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    color: #1b1b2f;
+    font-family: inherit;
+}
+
+.fill-answer-input:focus {
+    outline: none;
+    border-color: #e24c34;
+    box-shadow: 0 0 0 3px #fff0eb;
+}
+
+/* SẮP XẾP CÂU */
+
+.sentence-instruction {
+    font-size: 15px;
+    color: #64748b;
+}
+
+.sentence-answer-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 90px;
+    padding: 18px;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    background: #f8fafc;
+    margin: 10px 0;
+}
+
+.sentence-placeholder {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.sentence-word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 0;
+}
+
+.word-chip {
+    padding: 12px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    color: #1b1b2f;
+    font-size: 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.word-chip:hover:not(:disabled) {
+    background: #fff0eb;
+    border-color: #e24c34;
+}
+
+.selected-word {
+    background: #e24c34;
+    border-color: #e24c34;
+    color: white;
+}
+
+.selected-word:hover:not(:disabled) {
+    background: #c8412b;
+    color: white;
+}
+
+.word-chip:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .word-chip {
+        font-size: 20px;
+        padding: 10px 14px;
+    }
+
+    .fill-answer-input {
+        font-size: 22px;
+    }
+}

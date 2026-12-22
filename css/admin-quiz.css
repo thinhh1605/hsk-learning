@@ -49,3 +49,69 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+/* Nâng cấp quản lý 3 dạng bài tập */
+
+#question-type {
+    min-width: 160px;
+}
+
+#question-form [hidden] {
+    display: none !important;
+}
+
+#multiple-choice-fields,
+#fill-blank-fields,
+#sentence-order-fields {
+    background: #ffffff;
+    padding: 18px;
+    margin: 16px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.question-hint {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.question-table-actions button {
+    margin: 3px;
+}
+
+.question-delete {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.question-delete:hover {
+    background: #dc2626;
+    color: white;
+}
+
+#question-add:disabled,
+#question-save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .lesson-filters {
+        flex-wrap: wrap;
+    }
+
+    #question-type,
+    #question-lesson {
+        width: 100%;
+    }
+
+    #question-form {
+        padding: 14px;
+    }
+}
