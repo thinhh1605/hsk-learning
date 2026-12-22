@@ -1,15 +1,25 @@
-
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
 
 let currentLevel = 1;
+let currentType = 'multiple_choice';
+
 let lessons = [];
 let questions = [];
 let answers = {};
+
+let orderSelections = {};
+
 let currentIndex = 0;
 let currentLesson = null;
 let busy = false;
+
+const typeNames = {
+    multiple_choice: 'Trắc nghiệm',
+    fill_blank: 'Điền từ',
+    sentence_order: 'Sắp xếp câu'
+};
 
 // =====================================
 // THÔNG BÁO
@@ -28,7 +38,9 @@ function showView(view) {
 
     ['setupView', 'quizView', 'resultView']
         .forEach(id => {
+
             $(id).hidden = id !== view;
+
         });
 }
 
@@ -36,17 +48,21 @@ function updateSetupControls() {
 
     document.querySelectorAll('#levelTabs .tab')
         .forEach(button => {
+
             button.disabled = busy;
+
         });
 
     $('lessonSelect').disabled = busy;
+
+    $('exerciseType').disabled = busy;
 
     $('startBtn').disabled =
         busy || !$('lessonSelect').value;
 }
 
 // =====================================
-// TẢI BÀI HỌC TỪ SUPABASE
+// TẢI DANH SÁCH BÀI HỌC
 // =====================================
 
 async function loadLessons() {
@@ -81,6 +97,7 @@ async function loadLessons() {
                 .eq('level', currentLevel)
                 .eq('published', true)
                 .order('lesson_number')
+                .order('lesson_key')
                 .range(start, start + pageSize - 1);
 
             if (error) throw error;
@@ -90,9 +107,34 @@ async function loadLessons() {
             if (data.length < pageSize) break;
         }
 
-        renderLessons();
+        const select = $('lessonSelect');
+
+        select.replaceChildren();
+
+        if (!lessons.length) {
+
+            select.add(
+                new Option('Chưa có bài học', '')
+            );
+
+            return;
+        }
+
+        select.add(
+            new Option('-- Chọn bài học --', '')
+        );
+
+        for (const lesson of lessons) {
+
+            select.add(new Option(
+                `Bài ${lesson.lesson_number} - ${lesson.title}`,
+                lesson.lesson_key
+            ));
+        }
 
     } catch (error) {
+
+        lessons = [];
 
         $('lessonSelect').replaceChildren(
             new Option('Không tải được bài học', '')
@@ -109,37 +151,22 @@ async function loadLessons() {
 }
 
 // =====================================
-// HIỂN THỊ DANH SÁCH BÀI HỌC
+// ĐẢO THỨ TỰ CÁC TỪ
 // =====================================
 
-function renderLessons() {
+function shuffleWords(words) {
 
-    const select = $('lessonSelect');
+    const result = [...words];
 
-    select.replaceChildren();
+    for (let i = result.length - 1; i > 0; i--) {
 
-    if (!lessons.length) {
+        const j = Math.floor(Math.random() * (i + 1));
 
-        select.add(
-            new Option('Chưa có bài học được xuất bản', '')
-        );
-
-        return;
+        [result[i], result[j]] =
+            [result[j], result[i]];
     }
 
-    select.add(
-        new Option('-- Chọn bài học --', '')
-    );
-
-    lessons.forEach(lesson => {
-
-        select.add(
-            new Option(
-                `Bài ${lesson.lesson_number} - ${lesson.title}`,
-                lesson.lesson_key
-            )
-        );
-    });
+    return result;
 }
 
 // =====================================
@@ -157,6 +184,8 @@ async function startQuiz() {
 
     if (!currentLesson) return;
 
+    currentType = $('exerciseType').value;
+
     busy = true;
 
     updateSetupControls();
@@ -166,6 +195,7 @@ async function startQuiz() {
     try {
 
         const loaded = [];
+
         const pageSize = 500;
 
         for (let start = 0; ; start += pageSize) {
@@ -177,6 +207,7 @@ async function startQuiz() {
                 )
                 .eq('lesson_key', currentLesson.lesson_key)
                 .eq('level', currentLevel)
+                .eq('question_type', currentType)
                 .eq('published', true)
                 .order('position')
                 .order('id')
@@ -191,34 +222,63 @@ async function startQuiz() {
 
         if (!loaded.length) {
 
-            message('Bài học này chưa có câu hỏi.', true);
+            message(
+                'Bài học này chưa có câu hỏi ' +
+                typeNames[currentType],
+                true
+            );
 
             return;
         }
 
-        if (loaded.some(q =>
-            q.question_type !== 'multiple_choice' ||
-            !Array.isArray(q.options) ||
-            q.options.length !== 4 ||
-            q.options.some(o => typeof o !== 'string')
-        )) {
-            throw new Error(
-                'Bài học có dạng câu hỏi chưa được hỗ trợ.'
-            );
+        // Kiểm tra cấu trúc câu hỏi
+
+        for (const q of loaded) {
+
+            if (q.question_type === 'multiple_choice') {
+
+                if (
+                    !Array.isArray(q.options) ||
+                    q.options.length !== 4 ||
+                    q.options.some(o => typeof o !== 'string')
+                ) {
+                    throw new Error(
+                        'Dữ liệu trắc nghiệm không hợp lệ.'
+                    );
+                }
+            }
+
+            if (q.question_type === 'sentence_order') {
+
+                if (
+                    !Array.isArray(q.options) ||
+                    q.options.length < 2 ||
+                    q.options.some(o => typeof o !== 'string')
+                ) {
+                    throw new Error(
+                        'Dữ liệu sắp xếp câu không hợp lệ.'
+                    );
+                }
+
+                q.options = shuffleWords(q.options);
+            }
         }
 
         questions = loaded;
+
         answers = {};
+
+        orderSelections = {};
+
         currentIndex = 0;
 
         $('currentLessonTitle').textContent =
-            `HSK ${currentLevel} - Bài ${currentLesson.lesson_number}: ${currentLesson.title}`;
+            `HSK ${currentLevel} - Bài ${currentLesson.lesson_number}` +
+            ' - ' + typeNames[currentType];
 
         message('');
 
         showView('quizView');
-
-        renderQuestion();
 
     } catch (error) {
 
@@ -231,61 +291,110 @@ async function startQuiz() {
         updateSetupControls();
 
         if (!$('quizView').hidden) {
+
             renderQuestion();
         }
     }
 }
 
 // =====================================
-// HIỂN THỊ CÂU HỎI
+// KIỂM TRA TIẾN ĐỘ TRẢ LỜI
 // =====================================
 
-function renderQuestion() {
+function hasAnswer(question) {
 
-    const question = questions[currentIndex];
+    const answer = answers[question.id];
 
-    if (!question) return;
+    if (question.question_type === 'multiple_choice') {
 
-    const answered = Object.keys(answers).length;
+        return Number.isInteger(answer) &&
+            answer >= 0 && answer <= 3;
+    }
 
-    $('questionText').textContent = question.question;
+    if (question.question_type === 'fill_blank') {
 
-    $('questionPoints').textContent =
-        `${question.points} điểm`;
+        return typeof answer === 'string' &&
+            answer.trim().length > 0;
+    }
+
+    if (question.question_type === 'sentence_order') {
+
+        return Array.isArray(answer) &&
+            answer.length === question.options.length;
+    }
+
+    return false;
+}
+
+function updateProgress() {
+
+    const q = questions[currentIndex];
+
+    if (!q) return;
+
+    const count = questions.filter(hasAnswer).length;
 
     $('qProgText').textContent =
         `${currentIndex + 1} / ${questions.length}`;
 
     $('qProgFill').style.width =
-        `${answered / questions.length * 100}%`;
+        `${count / questions.length * 100}%`;
 
     $('answeredCount').textContent =
-        `Đã làm ${answered}/${questions.length}`;
+        `Đã làm ${count}/${questions.length}`;
 
-    const container = $('qOptions');
+    const isLast =
+        currentIndex === questions.length - 1;
 
-    container.replaceChildren();
+    $('prevBtn').disabled =
+        busy || currentIndex === 0;
 
-    question.options.forEach((option, index) => {
+    $('nextBtn').hidden = isLast;
+
+    $('nextBtn').disabled =
+        busy || !hasAnswer(q);
+
+    $('submitBtn').hidden = !isLast;
+
+    $('submitBtn').disabled =
+        busy || count !== questions.length;
+
+    $('exitBtn').disabled = busy;
+}
+
+// =====================================
+// DẠNG 1: TRẮC NGHIỆM
+// =====================================
+
+function renderMultipleChoice(q, container) {
+
+    q.options.forEach((option, index) => {
 
         const button = document.createElement('button');
 
         button.type = 'button';
+
         button.className = 'quiz-opt';
+
         button.disabled = busy;
 
         const selected =
-            answers[question.id] === index;
+            answers[q.id] === index;
 
-        button.classList.toggle('selected', selected);
+        button.classList.toggle(
+            'selected', selected
+        );
 
-        button.setAttribute('aria-pressed', selected);
+        button.setAttribute(
+            'aria-pressed', String(selected)
+        );
 
         const letter = document.createElement('span');
 
         letter.className = 'quiz-option-letter';
 
-        letter.textContent = ['A', 'B', 'C', 'D'][index];
+        letter.textContent =
+            ['A', 'B', 'C', 'D'][index];
 
         const content = document.createElement('span');
 
@@ -297,48 +406,243 @@ function renderQuestion() {
 
             if (busy) return;
 
-            answers[question.id] = index;
+            answers[q.id] = index;
 
             renderQuestion();
         };
 
         container.appendChild(button);
     });
-
-    const isLast =
-        currentIndex === questions.length - 1;
-
-    $('prevBtn').disabled = busy || currentIndex === 0;
-
-    $('nextBtn').hidden = isLast;
-
-    $('nextBtn').disabled =
-        busy || answers[question.id] === undefined;
-
-    $('submitBtn').hidden = !isLast;
-
-    $('submitBtn').disabled =
-        busy || answered !== questions.length;
-
-    $('exitBtn').disabled = busy;
 }
 
 // =====================================
-// NỘP BÀI - CHẤM ĐIỂM TẠI SUPABASE
+// DẠNG 2: ĐIỀN TỪ
+// =====================================
+
+function renderFillBlank(q, container) {
+
+    const input = document.createElement('input');
+
+    input.type = 'text';
+
+    input.className = 'fill-answer-input';
+
+    input.placeholder = 'Nhập đáp án của bạn...';
+
+    input.setAttribute(
+        'aria-label', 'Đáp án điền từ'
+    );
+
+    input.autocomplete = 'off';
+
+    input.spellcheck = false;
+
+    input.disabled = busy;
+
+    input.value = answers[q.id] || '';
+
+    input.oninput = () => {
+
+        if (busy) return;
+
+        answers[q.id] = input.value;
+
+        updateProgress();
+    };
+
+    container.appendChild(input);
+}
+
+// =====================================
+// DẠNG 3: SẮP XẾP CÂU
+// =====================================
+
+function renderSentenceOrder(q, container) {
+
+    if (!orderSelections[q.id]) {
+
+        orderSelections[q.id] = [];
+    }
+
+    const selected = orderSelections[q.id];
+
+    const instruction = document.createElement('p');
+
+    instruction.className = 'sentence-instruction';
+
+    instruction.textContent =
+        'Bấm vào từng từ để tạo thành câu đúng.';
+
+    const answerBox = document.createElement('div');
+
+    answerBox.className = 'sentence-answer-box';
+
+    function updateAnswer() {
+
+        answers[q.id] =
+            orderSelections[q.id].map(
+                index => q.options[index]
+            );
+
+        renderQuestion();
+    }
+
+    // Các từ học sinh đã chọn
+
+    if (!selected.length) {
+
+        const empty = document.createElement('span');
+
+        empty.className = 'sentence-placeholder';
+
+        empty.textContent = 'Câu trả lời của bạn...';
+
+        answerBox.appendChild(empty);
+    }
+
+    selected.forEach((index, position) => {
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+
+        button.className = 'word-chip selected-word';
+
+        button.disabled = busy;
+
+        button.textContent = q.options[index];
+
+        button.onclick = () => {
+
+            if (busy) return;
+
+            selected.splice(position, 1);
+
+            updateAnswer();
+        };
+
+        answerBox.appendChild(button);
+    });
+
+    // Danh sách từ để lựa chọn
+
+    const wordBank = document.createElement('div');
+
+    wordBank.className = 'sentence-word-bank';
+
+    q.options.forEach((word, index) => {
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+
+        button.className = 'word-chip';
+
+        button.textContent = word;
+
+        button.disabled =
+            busy || selected.includes(index);
+
+        button.onclick = () => {
+
+            if (busy || selected.includes(index)) return;
+
+            selected.push(index);
+
+            updateAnswer();
+        };
+
+        wordBank.appendChild(button);
+    });
+
+    // Nút sắp xếp lại
+
+    const reset = document.createElement('button');
+
+    reset.type = 'button';
+
+    reset.className = 'btn btn-outline';
+
+    reset.textContent = 'Sắp xếp lại';
+
+    reset.disabled = busy || !selected.length;
+
+    reset.onclick = () => {
+
+        if (busy) return;
+
+        orderSelections[q.id] = [];
+
+        delete answers[q.id];
+
+        renderQuestion();
+    };
+
+    container.append(
+        instruction,
+        answerBox,
+        wordBank,
+        reset
+    );
+}
+
+// =====================================
+// HIỂN THỊ CÂU HỎI
+// =====================================
+
+function renderQuestion() {
+
+    const q = questions[currentIndex];
+
+    if (!q) return;
+
+    $('questionText').textContent = q.question;
+
+    $('questionPoints').textContent =
+        `${q.points} điểm`;
+
+    const container = $('qOptions');
+
+    container.replaceChildren();
+
+    if (q.question_type === 'multiple_choice') {
+
+        renderMultipleChoice(q, container);
+
+    } else if (q.question_type === 'fill_blank') {
+
+        renderFillBlank(q, container);
+
+    } else if (q.question_type === 'sentence_order') {
+
+        renderSentenceOrder(q, container);
+    }
+
+    updateProgress();
+}
+
+// =====================================
+// NỘP BÀI VÀ CHẤM ĐIỂM
 // =====================================
 
 async function submitQuiz() {
 
     if (busy || !currentLesson) return;
 
-    if (Object.keys(answers).length !== questions.length) {
+    if (!questions.length ||
+        !questions.every(hasAnswer)) {
 
-        message('Bạn chưa trả lời hết các câu hỏi.', true);
+        message(
+            'Bạn chưa trả lời hết câu hỏi.',
+            true
+        );
 
         return;
     }
 
-    if (!confirm('Bạn có chắc chắn muốn nộp bài?')) return;
+    if (!confirm('Bạn có chắc chắn muốn nộp bài?')) {
+        return;
+    }
 
     busy = true;
 
@@ -348,11 +652,21 @@ async function submitQuiz() {
 
     try {
 
+        const submittedAnswers = Object.fromEntries(
+
+            questions.map(q => [
+                String(q.id),
+                answers[q.id]
+            ])
+
+        );
+
         const { data, error } = await supabase.rpc(
-            'submit_lesson_quiz',
+            'submit_lesson_quiz_v2',
             {
                 p_lesson_key: currentLesson.lesson_key,
-                p_answers: answers
+                p_question_type: currentType,
+                p_answers: submittedAnswers
             }
         );
 
@@ -366,13 +680,17 @@ async function submitQuiz() {
 
     } catch (error) {
 
-        message('Lỗi nộp bài: ' + error.message, true);
+        message(
+            'Lỗi nộp bài: ' + error.message,
+            true
+        );
 
     } finally {
 
         busy = false;
 
         if (!$('quizView').hidden) {
+
             renderQuestion();
         }
     }
@@ -385,7 +703,8 @@ async function submitQuiz() {
 function showResult(result) {
 
     $('resultTitle').textContent =
-        `HSK ${currentLevel} - Bài ${currentLesson.lesson_number}`;
+        `HSK ${currentLevel} - Bài ${currentLesson.lesson_number}` +
+        ' - ' + typeNames[currentType];
 
     $('resultScore').textContent =
         `${result.score}/${result.total}`;
@@ -393,7 +712,8 @@ function showResult(result) {
     $('resultPercentage').textContent =
         `Điểm đạt được: ${result.percentage}%`;
 
-    $('resultCorrect').textContent = result.correct;
+    $('resultCorrect').textContent =
+        result.correct;
 
     $('resultWrong').textContent =
         result.question_count - result.correct;
@@ -410,23 +730,28 @@ function showResult(result) {
 }
 
 // =====================================
-// QUAY VỀ DANH SÁCH
+// LÀM LẠI HOẶC CHỌN BÀI KHÁC
 // =====================================
 
-async function resetQuiz() {
+function resetQuiz() {
 
     if (busy) return;
 
     questions = [];
+
     answers = {};
+
+    orderSelections = {};
+
     currentIndex = 0;
+
     currentLesson = null;
 
     message('');
 
     showView('setupView');
 
-    await loadLessons();
+    updateSetupControls();
 }
 
 // =====================================
@@ -454,12 +779,15 @@ async function initQuiz() {
 
                 if (busy) return;
 
-                currentLevel = Number(button.dataset.level);
+                currentLevel =
+                    Number(button.dataset.level);
 
                 document.querySelectorAll('#levelTabs .tab')
                     .forEach(tab => {
+
                         tab.classList.toggle(
-                            'active', tab === button
+                            'active',
+                            tab === button
                         );
                     });
 
@@ -476,6 +804,17 @@ async function initQuiz() {
 
         $('lessonDescription').textContent =
             selected?.description || '';
+
+        message('');
+
+        updateSetupControls();
+    };
+
+    $('exerciseType').onchange = () => {
+
+        currentType = $('exerciseType').value;
+
+        message('');
 
         updateSetupControls();
     };
@@ -495,9 +834,7 @@ async function initQuiz() {
 
         if (busy) return;
 
-        if (answers[questions[currentIndex].id] === undefined) {
-            return;
-        }
+        if (!hasAnswer(questions[currentIndex])) return;
 
         if (currentIndex < questions.length - 1) {
 
@@ -515,17 +852,24 @@ async function initQuiz() {
 
         if (busy) return;
 
-        if (confirm('Thoát bài? Kết quả hiện tại sẽ không được lưu.')) {
+        if (confirm(
+            'Thoát bài? Kết quả hiện tại sẽ không được lưu.'
+        )) {
+
             resetQuiz();
         }
     };
 
+    // Nhận cấp độ và bài học từ trang Bài học
 
-    const params = new URLSearchParams(window.location.search);
+    const params =
+        new URLSearchParams(window.location.search);
 
-    const requestedLevel = Number(params.get('level'));
+    const requestedLevel =
+        Number(params.get('level'));
 
-    const requestedLesson = params.get('lesson');
+    const requestedLesson =
+        params.get('lesson');
 
     if ([1, 2, 3, 4].includes(requestedLevel)) {
 
@@ -546,7 +890,8 @@ async function initQuiz() {
     if (
         requestedLesson &&
         lessons.some(
-            lesson => lesson.lesson_key === requestedLesson
+            lesson =>
+                lesson.lesson_key === requestedLesson
         )
     ) {
 
@@ -556,10 +901,10 @@ async function initQuiz() {
             new Event('change')
         );
     }
-
 }
 
 initQuiz().catch(error => {
-    message('Lỗi: ' + error.message, true);
-});
 
+    message('Lỗi: ' + error.message, true);
+
+});
