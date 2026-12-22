@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi" style="visibility: hidden;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị - HSK Learning</title>
+    <link rel="stylesheet" href="./css/admin.css">
+    <link rel="stylesheet" href="css/admin-vocab.css">
+    <link rel="stylesheet" href="css/admin-import.css">
+    <link rel="stylesheet" href="./css/admin-lessons.css">
+    <link rel="stylesheet" href="./css/admin-quiz.css">
+</head>
+
+<body>
+
+    <aside class="admin-sidebar">
+        <div class="brand">
+            <div class="logo">学</div>
+            <div>
+                <h2>HSK ADMIN</h2>
+                <small>Hệ thống quản trị</small>
+            </div>
+        </div>
+
+        <nav class="admin-menu">
+            <button class="menu-item active" data-page="dashboard">
+                🏠 Tổng quan
+            </button>
+
+            <button class="menu-item" data-page="users">
+                👥 Tài khoản
+            </button>
+
+            <button class="menu-item" data-page="vocab">
+                📝 Từ vựng
+            </button>
+
+            <button class="menu-item" data-page="lessons">
+                📚 Bài học
+            </button>
+
+            <button class="menu-item" data-page="quiz">
+                📋 Trắc nghiệm
+            </button>
+
+            <button class="menu-item" data-page="statistics">
+                📊 Thống kê
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="./index.html">← Về trang học</a>
+            <button id="admin-logout">Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-header">
+            <div>
+                <h1 id="page-title">Tổng quan</h1>
+                <p id="welcome">Chào mừng quản trị viên!</p>
+            </div>
+
+            <span class="admin-badge">Quản trị viên</span>
+        </header>
+
+        <section id="dashboard" class="admin-page">
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <p>Người học</p>
+                    <h2 id="total-users">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">📝</div>
+                    <p>Từ vựng</p>
+                    <h2 id="total-vocab">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">📚</div>
+                    <p>Bài học</p>
+                    <h2 id="total-lessons">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">📋</div>
+                    <p>Câu hỏi</p>
+                    <h2 id="total-quiz">—</h2>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h2>Quản lý giáo trình</h2>
+
+                <div class="level-row">
+                    <span class="level hsk1">HSK 1</span>
+                    <span>Sơ cấp</span>
+                    <button data-target="vocab" data-level="1">Quản lý</button>
+                </div>
+
+                <div class="level-row">
+                    <span class="level hsk2">HSK 2</span>
+                    <span>Sơ cấp</span>
+                    <button data-target="vocab" data-level="2">Quản lý</button>
+                </div>
+
+                <div class="level-row">
+                    <span class="level hsk3">HSK 3</span>
+                    <span>Trung cấp</span>
+                    <button data-target="vocab" data-level="3">Quản lý</button>
+                </div>
+
+                <div class="level-row">
+                    <span class="level hsk4">HSK 4</span>
+                    <span>Trung cấp</span>
+                    <button data-target="vocab" data-level="4">Quản lý</button>
+                </div>
+            </div>
+
+        </section>
+
+        
+            <section id="users" class="admin-page" hidden>
+
+    <div class="panel">
+
+        <h2>Quản lý tài khoản</h2>
+
+        <div class="user-summary">
+            <p>Tổng số tài khoản đã tải</p>
+            <h2 id="user-count">—</h2>
+        </div>
+
+        <div class="user-toolbar">
+
+            <input
+                type="search"
+                id="user-search"
+                placeholder="Tìm kiếm email..."
+            >
+
+            <button id="refresh-users">
+                ↻ Làm mới
+            </button>
+<button id="open-create-user" type="button">
+    + Cấp tài khoản
+</button>
+        </div>
+
+        <p id="users-message" role="status"></p>
+
+        <div class="table-wrapper">
+
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Đăng nhập gần nhất</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody id="users-list"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+        <section id="vocab" class="admin-page" hidden>
+
+    <div class="panel">
+
+        <h2>Quản lý từ vựng HSK</h2>
+
+        <div class="vocab-stats">
+
+            <div class="vocab-stat">
+                <span>HSK 1</span>
+                <strong id="vocab-count-1">0</strong>
+                <small>Từ vựng</small>
+            </div>
+
+            <div class="vocab-stat">
+                <span>HSK 2</span>
+                <strong id="vocab-count-2">0</strong>
+                <small>Từ vựng</small>
+            </div>
+
+            <div class="vocab-stat">
+                <span>HSK 3</span>
+                <strong id="vocab-count-3">0</strong>
+                <small>Từ vựng</small>
+            </div>
+
+            <div class="vocab-stat">
+                <span>HSK 4</span>
+                <strong id="vocab-count-4">0</strong>
+                <small>Từ vựng</small>
+            </div>
+
+        </div>
+
+        <div class="vocab-tabs">
+            <button data-vocab-level="1" class="active">HSK 1</button>
+            <button data-vocab-level="2">HSK 2</button>
+            <button data-vocab-level="3">HSK 3</button>
+            <button data-vocab-level="4">HSK 4</button>
+        </div>
+
+        <div class="vocab-toolbar">
+
+            <input
+                type="search"
+                id="vocab-search"
+                placeholder="Tìm chữ Hán, Pinyin, nghĩa..."
+            >
+
+            <button id="refresh-vocab">
+                ↻ Làm mới
+            </button>
+<button id="open-import-vocab" type="button">
+    ↑ Nhập từ vựng
+</button>
+            <button id="add-vocab">
+                + Thêm từ vựng
+            </button>
+
+        </div>
+
+        <p id="vocab-message" role="status"></p>
+
+        <div class="vocab-table-wrapper">
+
+            <table class="vocab-table">
+
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Chữ Hán</th>
+                        <th>Pinyin</th>
+                        <th>Hán Việt</th>
+                        <th>Nghĩa tiếng Việt</th>
+                        <th>Từ loại</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody id="vocab-list"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="vocab-pagination">
+
+            <button id="vocab-prev">← Trang trước</button>
+
+            <span id="vocab-page-info">Trang 1/1</span>
+
+            <button id="vocab-next">Trang sau →</button>
+
+        </div>
+
+    </div>
+
+</section>
+
+        
+<section id="lessons" class="admin-page" hidden>
+    <div class="panel lesson-admin">
+
+        <div class="lesson-toolbar">
+            <h2>Quản lý bài học</h2>
+
+            <button type="button" id="lesson-add"
+                class="lesson-primary">
+                + Tạo bài học
+            </button>
+        </div>
+
+        <div class="lesson-filters">
+
+            <select id="lesson-filter">
+                <option value="all">Tất cả cấp độ</option>
+                <option value="1">HSK 1</option>
+                <option value="2">HSK 2</option>
+                <option value="3">HSK 3</option>
+                <option value="4">HSK 4</option>
+            </select>
+
+            <input type="search" id="lesson-search"
+                placeholder="Tìm kiếm bài học...">
+
+        </div>
+
+        <p id="lesson-count"></p>
+        <p id="lesson-message" role="status"></p>
+
+        <form id="lesson-form" hidden>
+
+            <h3 id="lesson-form-title">Tạo bài học mới</h3>
+
+            <input type="hidden" id="lesson-edit-id">
+
+            <label>Cấp độ HSK</label>
+
+            <select id="lesson-level" required>
+                <option value="1">HSK 1</option>
+                <option value="2">HSK 2</option>
+                <option value="3">HSK 3</option>
+                <option value="4">HSK 4</option>
+            </select>
+
+            <label>Số thứ tự bài học</label>
+
+            <input type="number" id="lesson-number"
+                min="1" max="2147483647" required
+                placeholder="Ví dụ: 1">
+
+            <label>Tên bài học</label>
+
+            <input type="text" id="lesson-title"
+                required placeholder="Ví dụ: Chào hỏi">
+
+            <label>Mô tả bài học</label>
+
+            <textarea id="lesson-description"
+                rows="3"
+                placeholder="Nhập nội dung giới thiệu"></textarea>
+
+            <div class="lesson-actions">
+
+                <button type="button" id="lesson-cancel">
+                    Hủy
+                </button>
+
+                <button type="submit" id="lesson-save"
+                    class="lesson-primary">
+                    Lưu bài học
+                </button>
+
+            </div>
+
+        </form>
+
+        <div class="lesson-table-wrap">
+
+            <table class="lesson-table">
+
+                <thead>
+                    <tr>
+                        <th>Cấp độ</th>
+                        <th>Bài</th>
+                        <th>Tên bài học</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody id="lesson-list"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</section>
+
+
+       
+<section id="quiz" class="admin-page" hidden>
+
+    <div class="panel lesson-admin">
+
+        <div class="lesson-toolbar">
+
+            <h2>Quản lý bài tập</h2>
+
+            <button id="question-add"
+                class="lesson-primary" type="button">
+                + Tạo câu hỏi
+            </button>
+
+        </div>
+
+        <div class="lesson-filters">
+
+            <select id="question-level">
+                <option value="1">HSK 1</option>
+                <option value="2">HSK 2</option>
+                <option value="3">HSK 3</option>
+                <option value="4">HSK 4</option>
+            </select>
+
+            <select id="question-lesson"></select>
+
+        </div>
+
+        <p id="question-count"></p>
+
+        <p id="question-message" role="status"></p>
+
+        <form id="question-form" hidden>
+
+            <h3 id="question-form-title">Tạo câu hỏi mới</h3>
+
+            <input type="hidden" id="question-id">
+
+            <label>Nội dung câu hỏi</label>
+
+            <textarea id="question-text" rows="3"
+                placeholder="Nhập câu hỏi..." required></textarea>
+
+            <label>Đáp án A</label>
+            <input id="option-a" required>
+
+            <label>Đáp án B</label>
+            <input id="option-b" required>
+
+            <label>Đáp án C</label>
+            <input id="option-c" required>
+
+            <label>Đáp án D</label>
+            <input id="option-d" required>
+
+            <label>Đáp án đúng</label>
+
+            <select id="question-correct">
+
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+
+            </select>
+
+            <label>Giải thích đáp án</label>
+
+            <textarea id="question-explanation"
+                rows="3"></textarea>
+
+            <label>Thứ tự câu hỏi</label>
+
+            <input type="number" id="question-position"
+                min="1" value="1" required>
+
+            <label>Điểm số</label>
+
+            <input type="number" id="question-points"
+                min="1" value="1" required>
+
+            <label>Trạng thái</label>
+
+            <select id="question-published">
+
+                <option value="false">Bản nháp</option>
+                <option value="true">Xuất bản</option>
+
+            </select>
+
+            <div class="lesson-actions">
+
+                <button type="button" id="question-cancel">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                    class="lesson-primary" id="question-save">
+                    Lưu câu hỏi
+                </button>
+
+            </div>
+
+        </form>
+
+        <div class="lesson-table-wrap">
+
+            <table class="lesson-table">
+
+                <thead>
+                    <tr>
+                        <th>Câu</th>
+                        <th>Nội dung</th>
+                        <th>Điểm</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody id="question-list"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+        <section id="statistics" class="admin-page" hidden>
+            <div class="panel">
+                <h2>Thống kê học tập</h2>
+                <p>Chức năng đang được xây dựng.</p>
+            </div>
+        </section>
+
+    </main>
+<dialog id="create-user-modal">
+
+    <div class="modal-header">
+        <h2>Cấp tài khoản mới</h2>
+
+        <button id="close-create-user" type="button">
+            ✕
+        </button>
+    </div>
+
+    <form id="create-user-form">
+
+        <label for="new-user-email">
+            Địa chỉ email
+        </label>
+
+        <input
+            type="email"
+            id="new-user-email"
+            placeholder="student@gmail.com"
+            required
+        >
+
+        <label for="new-user-password">
+            Mật khẩu
+        </label>
+
+        <input
+            type="password"
+            id="new-user-password"
+            placeholder="Ít nhất 8 ký tự"
+            minlength="8"
+            autocomplete="new-password"
+            required
+        >
+
+        <label class="show-password">
+            <input
+                type="checkbox"
+                id="show-new-password"
+            >
+            Hiển thị mật khẩu
+        </label>
+
+        <label>Quyền tài khoản</label>
+
+        <input
+            type="text"
+            value="Người học (Student)"
+            disabled
+        >
+
+        <p id="create-user-message" role="status"></p>
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                id="cancel-create-user"
+            >
+                Hủy
+            </button>
+
+            <button
+                type="submit"
+                id="submit-create-user"
+            >
+                Tạo tài khoản
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+    <script type="module" src="./js/admin.js"></script>
+    <script type="module" src="./js/admin-lessons.js"></script>
+    <script type="module" src="./js/admin-quiz.js"></script>
+<dialog id="vocab-modal">
+
+    <div class="vocab-modal-header">
+        <h2 id="vocab-modal-title">Thêm từ vựng</h2>
+        <button type="button" id="close-vocab-modal">✕</button>
+    </div>
+
+    <form id="vocab-form">
+
+        <input type="hidden" id="vocab-id">
+
+        <label>Cấp độ HSK</label>
+
+        <select id="vocab-level" required>
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="4">HSK 4</option>
+        </select>
+
+        <div class="vocab-form-grid">
+
+            <div>
+                <label>Chữ Hán *</label>
+                <input id="vocab-hanzi" required>
+            </div>
+
+            <div>
+                <label>Pinyin *</label>
+                <input id="vocab-pinyin" required>
+            </div>
+
+            <div>
+                <label>Âm Hán Việt</label>
+                <input id="vocab-han-viet">
+            </div>
+
+            <div>
+                <label>Từ loại</label>
+                <input
+                    id="vocab-word-type"
+                    placeholder="n, v, a, d..."
+                >
+            </div>
+
+        </div>
+
+        <label>Nghĩa tiếng Việt *</label>
+        <textarea id="vocab-meaning" rows="2" required></textarea>
+
+        <h3>Câu ví dụ</h3>
+
+        <label>Tiếng Trung</label>
+        <textarea id="vocab-example-zh" rows="2"></textarea>
+
+        <label>Pinyin câu ví dụ</label>
+        <input id="vocab-example-py">
+
+        <label>Dịch nghĩa câu ví dụ</label>
+        <textarea id="vocab-example-vi" rows="2"></textarea>
+
+        <label class="vocab-checkbox">
+            <input type="checkbox" id="vocab-published" checked>
+            Hiển thị từ vựng cho người học
+        </label>
+
+        <p id="vocab-form-message" role="status"></p>
+
+        <div class="vocab-modal-actions">
+
+            <button type="button" id="cancel-vocab">
+                Hủy
+            </button>
+
+            <button type="submit" id="save-vocab">
+                Lưu từ vựng
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script type="module" src="./js/admin-vocab.js"></script>
+</body>
+<dialog id="import-vocab-modal">
+
+    <div class="import-header">
+        <h2>Nhập từ vựng hàng loạt</h2>
+        <button id="close-import-vocab" type="button">✕</button>
+    </div>
+
+    <div class="import-body">
+
+        <label>Cấp độ HSK</label>
+
+        <select id="import-level">
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="4" selected>HSK 4</option>
+        </select>
+
+        <div class="import-file-box">
+
+            <h3>Chọn file từ vựng</h3>
+
+            <p>Hỗ trợ Excel, CSV và JSON</p>
+
+            <input
+                type="file"
+                id="import-file"
+                accept=".xlsx,.csv,.json"
+            >
+
+        </div>
+
+        <button id="download-vocab-template" type="button">
+            ↓ Tải file Excel mẫu
+        </button>
+
+        <label class="import-checkbox">
+            <input
+                type="checkbox"
+                id="import-published"
+                checked
+            >
+            Hiển thị từ vựng cho người học
+        </label>
+
+        <p class="import-note">
+            Từ vựng trùng khóa sẽ được bỏ qua.
+            Không ghi đè dữ liệu cũ.
+        </p>
+
+        <div id="import-preview"></div>
+
+        <progress
+            id="import-progress"
+            value="0"
+            max="100">
+        </progress>
+
+        <p id="import-percent">0%</p>
+
+        <pre id="import-log"></pre>
+
+        <div class="import-actions">
+
+            <button id="cancel-import-vocab" type="button">
+                Hủy
+            </button>
+
+            <button id="start-import-vocab" type="button" disabled>
+                Bắt đầu nhập
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<script type="module" src="./js/admin-import.js"></script>
+</html>

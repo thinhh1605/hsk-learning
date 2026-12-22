@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: #f8f6f0;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    color: #1b1b2f;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px;
+    background: white;
+    border: 1px solid #e6e2d6;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(27,27,47,0.08);
+}
+
+.logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    background: #e24c34;
+    color: white;
+    font-size: 36px;
+    border-radius: 18px;
+}
+
+.brand {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777789;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 24px;
+    margin: 28px 0 10px;
+}
+
+.description {
+    text-align: center;
+    color: #5b5b72;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dedbd2;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 18px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #e24c34;
+    box-shadow: 0 0 0 3px #e24c3415;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #e24c34;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #b93a25;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+}
+
+a {
+    color: #e24c34;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+#message {
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #b91c1c;
+}
+
+.success {
+    color: #159e7a;
+}

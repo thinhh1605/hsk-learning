@@ -1,0 +1,51 @@
+
+#question-form {
+    padding: 24px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#question-form label {
+    display: block;
+    margin: 16px 0 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#question-form input,
+#question-form select,
+#question-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: white;
+}
+
+#question-form textarea {
+    resize: vertical;
+}
+
+#question-lesson {
+    flex: 1;
+    min-width: 180px;
+}
+
+#question-count {
+    font-size: 14px;
+    color: #64748b;
+}
+
+#question-message {
+    font-weight: 500;
+    color: #15803d;
+}
+
+#question-message.question-error {
+    color: #dc2626;
+}
+
+#question-list td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

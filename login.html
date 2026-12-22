@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Học HSK</title>
+    <link rel="stylesheet" href="./css/auth.css">
+</head>
+<body>
+
+    <main class="auth-card">
+
+        <div class="logo">学</div>
+        <div class="brand"> Thiên Hương HSK </div>
+        <div class="subtitle">Thiên Hương HSK</div>
+
+        <h1>Chào mừng trở lại!</h1>
+
+        <p class="description">
+            Đăng nhập để tiếp tục hành trình
+            chinh phục HSK 1–4.
+        </p>
+
+        <form id="login-form">
+
+            <label for="email">Địa chỉ email</label>
+            <input type="email" id="email"
+                   placeholder="Nhập email của bạn"
+                   autocomplete="email" required>
+
+            <label for="password">Mật khẩu</label>
+            <input type="password" id="password"
+                   placeholder="Nhập mật khẩu"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Đăng nhập</button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <div class="auth-footer">
+    Website chỉ dành cho thành viên được cấp quyền.
+    <br><br>
+    Liên hệ quản trị viên để được cấp tài khoản.
+</div>
+
+    </main>
+
+    <script type="module" src="./js/auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,548 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f6fa;
+    color: #1b1b2f;
+    font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+button, a {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* SIDEBAR */
+
+.admin-sidebar {
+    position: fixed;
+    width: 250px;
+    height: 100vh;
+    background: #1b1b2f;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.logo {
+    background: #e24c34;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+    flex-shrink: 0;
+}
+
+.brand h2 {
+    font-size: 18px;
+    margin: 0 0 5px;
+}
+
+.brand small {
+    font-size: 11px;
+    color: #a4a4b8;
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.menu-item {
+    padding: 15px;
+    border: none;
+    background: transparent;
+    color: #bcbccd;
+    text-align: left;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #e24c34;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 30px;
+}
+
+.sidebar-bottom a,
+.sidebar-bottom button {
+    text-decoration: none;
+    text-align: center;
+    padding: 12px;
+    color: white;
+    background: #ffffff12;
+    border: none;
+    border-radius: 9px;
+}
+
+/* MAIN */
+
+.admin-main {
+    margin-left: 250px;
+    padding: 32px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.admin-header p {
+    color: #777789;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.admin-badge {
+    padding: 10px 15px;
+    background: #e2f5eb;
+    color: #16835d;
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* THỐNG KÊ */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e9eaf0;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 24px;
+}
+
+.blue { background: #e3efff; }
+.green { background: #dff6eb; }
+.red { background: #ffe8e2; }
+.orange { background: #fff1d6; }
+
+.stat-card p {
+    color: #777789;
+    font-size: 14px;
+    margin: 18px 0 8px;
+}
+
+.stat-card h2 {
+    margin: 0;
+    font-size: 32px;
+}
+
+/* QUẢN LÝ */
+
+.panel {
+    background: white;
+    border: 1px solid #e9eaf0;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.panel h2 {
+    margin: 0 0 24px;
+    font-size: 20px;
+}
+
+.level-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.level-row:last-child {
+    border-bottom: none;
+}
+
+.level {
+    padding: 10px 15px;
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.hsk1 { background: #28638d; }
+.hsk2 { background: #159e7a; }
+.hsk3 { background: #e24c34; }
+.hsk4 { background: #8555b8; }
+
+.level-row button {
+    margin-left: auto;
+    border: 1px solid #e5e5ec;
+    background: #f5f6fa;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.level-row button:hover {
+    background: #1b1b2f;
+    color: white;
+}
+
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .admin-main {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    .admin-header {
+        flex-wrap: wrap;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .level-row {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+}
+/* QUẢN LÝ TÀI KHOẢN */
+
+.user-summary {
+    background: #f5f6fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.user-summary p {
+    color: #777789;
+    font-size: 14px;
+    margin: 0 0 10px;
+}
+
+.user-summary h2 {
+    font-size: 32px;
+    margin: 0;
+}
+
+.user-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+#user-search {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border: 1px solid #e5e5ec;
+    border-radius: 9px;
+    font: inherit;
+    outline: none;
+}
+
+#user-search:focus {
+    border-color: #e24c34;
+}
+
+#refresh-users {
+    background: #1b1b2f;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.users-table th {
+    background: #f5f6fa;
+    color: #777789;
+    text-align: left;
+    padding: 15px;
+}
+
+.users-table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.users-table tr:hover {
+    background: #fafafa;
+}
+
+.role-admin {
+    color: #8555b8;
+    background: #f0e7fc;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.role-student {
+    color: #28638d;
+    background: #e3efff;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.status-active {
+    color: #159e7a;
+    font-weight: 600;
+}
+
+.status-locked {
+    color: #e24c34;
+    font-weight: 600;
+}
+
+#users-message {
+    font-size: 13px;
+    color: #777789;
+}
+/* CẤP TÀI KHOẢN */
+
+#open-create-user {
+    background: #e24c34;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-weight: 600;
+}
+
+#open-create-user:hover {
+    background: #c93e29;
+}
+
+#create-user-modal {
+    width: min(460px, 92vw);
+    border: none;
+    border-radius: 18px;
+    padding: 28px;
+    color: #1b1b2f;
+    box-shadow: 0 20px 70px #00000025;
+}
+
+#create-user-modal::backdrop {
+    background: #00000070;
+    backdrop-filter: blur(3px);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.modal-header h2 {
+    font-size: 21px;
+    margin: 0;
+}
+
+#close-create-user {
+    border: none;
+    background: #f5f6fa;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+#create-user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#create-user-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#create-user-form input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #e5e5ec;
+    border-radius: 9px;
+    font: inherit;
+    outline: none;
+}
+
+#create-user-form input:focus {
+    border-color: #e24c34;
+}
+
+#create-user-form input:disabled {
+    background: #f5f6fa;
+    color: #777789;
+}
+
+.show-password {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #777789;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.modal-actions button {
+    padding: 12px 18px;
+    border-radius: 9px;
+    border: none;
+    font-weight: 600;
+}
+
+#cancel-create-user {
+    background: #f0f1f5;
+    color: #1b1b2f;
+}
+
+#submit-create-user {
+    background: #e24c34;
+    color: white;
+}
+
+#submit-create-user:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#create-user-message {
+    font-size: 13px;
+    color: #e24c34;
+    margin: 4px 0;
+}
+/* THAO TÁC QUẢN LÝ TÀI KHOẢN */
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-ban {
+    background: #fff1d6;
+    color: #a66c16;
+}
+
+.btn-unban {
+    background: #dff6eb;
+    color: #159e7a;
+}
+
+.btn-delete {
+    background: #ffe8e2;
+    color: #e24c34;
+}
+
+.btn-ban:hover {
+    background: #f3d48e;
+}
+
+.btn-unban:hover {
+    background: #b9e9d3;
+}
+
+.btn-delete:hover {
+    background: #e24c34;
+    color: white;
+}
+
+.protected-account {
+    color: #777789;
+    font-size: 12px;
+}
+
+.user-actions button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

@@ -1,0 +1,342 @@
+/* THỐNG KÊ TỪ VỰNG */
+
+.vocab-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.vocab-stat {
+    background: #f8f9fc;
+    border: 1px solid #e9eaf0;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vocab-stat span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vocab-stat strong {
+    font-size: 30px;
+    color: #1b1b2f;
+}
+
+.vocab-stat small {
+    color: #888;
+}
+
+.vocab-stat:nth-child(1) {
+    border-top: 4px solid #5794d6;
+}
+
+.vocab-stat:nth-child(2) {
+    border-top: 4px solid #159e7a;
+}
+
+.vocab-stat:nth-child(3) {
+    border-top: 4px solid #e24c34;
+}
+
+.vocab-stat:nth-child(4) {
+    border-top: 4px solid #9567c5;
+}
+
+/* PHÂN LOẠI HSK */
+
+.vocab-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.vocab-tabs button {
+    padding: 10px 22px;
+    border: 1px solid #e5e5ec;
+    background: white;
+    border-radius: 8px;
+    color: #555;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.vocab-tabs button.active {
+    background: #e24c34;
+    border-color: #e24c34;
+    color: white;
+}
+
+/* THANH TÌM KIẾM */
+
+.vocab-toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+#vocab-search {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #e5e5ec;
+    border-radius: 8px;
+    outline: none;
+}
+
+#vocab-search:focus {
+    border-color: #e24c34;
+}
+
+#refresh-vocab,
+#add-vocab {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#refresh-vocab {
+    background: #f0f1f5;
+    color: #333;
+}
+
+#add-vocab {
+    background: #e24c34;
+    color: white;
+}
+
+/* BẢNG TỪ VỰNG */
+
+.vocab-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.vocab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.vocab-table th {
+    background: #f5f6fa;
+    color: #666;
+    text-align: left;
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+.vocab-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.vocab-table tr:hover {
+    background: #fafafa;
+}
+
+.vocab-hanzi-cell {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1b1b2f;
+}
+
+.vocab-pinyin-cell {
+    color: #e24c34;
+}
+
+.vocab-visible {
+    color: #159e7a;
+    font-weight: 600;
+}
+
+.vocab-hidden {
+    color: #999;
+}
+
+/* NÚT THAO TÁC */
+
+.vocab-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.vocab-actions button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.vocab-edit {
+    background: #e5efff;
+    color: #28638d;
+}
+
+.vocab-toggle {
+    background: #fff1d6;
+    color: #a66c16;
+}
+
+.vocab-delete {
+    background: #ffe8e2;
+    color: #e24c34;
+}
+
+/* PHÂN TRANG */
+
+.vocab-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 24px;
+}
+
+.vocab-pagination button {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#vocab button:disabled,
+#vocab-modal button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* CỬA SỔ THÊM VÀ SỬA */
+
+#vocab-modal {
+    width: min(620px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 20px 70px #00000030;
+    color: #1b1b2f;
+}
+
+#vocab-modal::backdrop {
+    background: #00000070;
+    backdrop-filter: blur(3px);
+}
+
+.vocab-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+#close-vocab-modal {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#vocab-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#vocab-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#vocab-form input:not([type="checkbox"]),
+#vocab-form textarea,
+#vocab-form select {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #e5e5ec;
+    border-radius: 8px;
+    padding: 11px;
+    font: inherit;
+    outline: none;
+}
+
+#vocab-form input:focus,
+#vocab-form textarea:focus,
+#vocab-form select:focus {
+    border-color: #e24c34;
+}
+
+.vocab-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.vocab-form-grid label {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.vocab-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.vocab-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.vocab-modal-actions button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#cancel-vocab {
+    background: #f0f1f5;
+    color: #333;
+}
+
+#save-vocab {
+    background: #e24c34;
+    color: white;
+}
+
+#vocab-form-message {
+    color: #e24c34;
+    font-size: 13px;
+}
+
+#vocab-message {
+    font-size: 13px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .vocab-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vocab-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

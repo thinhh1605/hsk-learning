@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học HSK — Flashcard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<style>
+    html { visibility: hidden; }
+</style>
+<script type="module" src="./js/auth-guard.js"></script>
+<style>
+
+.review-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: #fff4e3;
+    border: 1px solid #f1d9ad;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.review-info h3 {
+    color: #9a671f;
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.review-info p {
+    color: #9a671f;
+    margin: 0;
+    font-size: 14px;
+}
+
+#reviewCount {
+    font-size: 20px;
+    color: #c47c18;
+}
+
+.review-btn {
+    background: #d99528;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.review-btn:hover {
+    background: #bd7c17;
+}
+
+.review-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.review-btn.active {
+    background: #7950ad;
+}
+
+#reviewMessage {
+    text-align: center;
+    padding: 30px;
+    background: #e2f5ed;
+    color: #159e7a;
+    border-radius: 16px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .review-btn {
+        width: 100%;
+    }
+}
+
+</style>
+</head>
+<body data-page="flashcards" data-navhint='Chạm vào thẻ để xem nghĩa. Đánh dấu "Đã thuộc" để lưu tiến độ.'>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebarSlot"></aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Flashcard</span>
+        <h1>Học từ vựng</h1>
+        <p class="sub">Chạm vào thẻ để lật, rồi tự đánh giá xem bạn đã thuộc từ này chưa.</p>
+      </div>
+    </div>
+
+    <div class="tabs" id="levelTabs"></div>
+    <div class="review-panel">
+
+  <div class="review-info">
+    <h3>📚 Từ vựng chưa thuộc</h3>
+
+    <p>
+      Bạn có <strong id="reviewCount">0</strong>
+      từ cần ôn lại
+    </p>
+  </div>
+
+  <button
+    class="review-btn"
+    id="reviewBtn"
+    type="button">
+    ↻ Ôn lại từ chưa thuộc
+  </button>
+
+</div>
+
+<p id="reviewMessage" hidden></p>
+
+    <div class="flash-wrap">
+      <div class="flash-progress">
+        <span id="progText">0 / 0</span>
+        <div class="track"><div class="fill" id="progFill" style="width:0%"></div></div>
+        <button class="btn-icon" id="shuffleBtn" title="Xáo trộn">⟲</button>
+      </div>
+
+      <div class="flash-body">
+        <div class="flashcard" id="flashcard">
+          <div class="flashcard-inner">
+            <div class="flashcard-face front">
+              <span class="pill flash-pos" id="posPill"></span>
+              <div class="flash-hanzi" id="hanziText">…</div>
+              <div class="flash-pinyin" id="pinyinText"></div>
+              <button class="speak-btn lg" id="speakFrontBtn" title="Nghe phát âm">🔊</button>
+              <div class="flash-hint">Chạm để xem nghĩa</div>
+            </div>
+            <div class="flashcard-face back">
+              <div class="flash-meaning" id="meaningText"></div>
+              <div class="flash-example" id="exampleBox" style="display:none;">
+                <div class="ex-cn" id="exampleCn"></div>
+                <div class="ex-py" id="examplePy"></div>
+                <div class="ex-vi" id="exampleVi"></div>
+                <button class="speak-btn on-dark" id="speakExampleBtn" title="Nghe câu ví dụ" style="margin-top:8px;">🔊</button>
+              </div>
+              <div class="flash-hint">Chạm để quay lại</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flash-side">
+          <button class="btn btn-know btn-block" id="knowBtn">✓ Đã thuộc</button>
+          <button class="btn btn-unknow btn-block" id="unknowBtn">✕ Chưa thuộc</button>
+          <div class="flash-side-divider"></div>
+          <button class="btn btn-ghost btn-block" id="nextBtn">Từ tiếp theo →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom-nav" id="bottomNavSlot"></nav>
+
+  <script src="js/nav.js"></script>
+  <script src="js/app.js"></script>
+ <script>
+
+let vocab;
+let deck = [];
+let idx = 0;
+let currentLevel = 'all';
+let lessonFilter = null;
+let reviewMode = false;
+let reviewWords = new Set();
+let reviewStorageKey = null;
+let deckVersion = 0;
+
+const params = new URLSearchParams(location.search);
+
+if (LEVELS.includes(params.get('level'))) {
+    currentLevel = params.get('level');
+}
+
+if (params.get('lesson')) {
+    lessonFilter = params.get('lesson');
+}
+
+const $ = id => document.getElementById(id);
+
+// ====================================
+// LƯU DANH SÁCH TỪ CHƯA THUỘC
+// ====================================
+
+function getWordKey(word) {
+
+    return JSON.stringify([
+        word.level || '',
+        word.hanzi.trim(),
+        (word.pinyin || '').trim()
+    ]);
+}
+
+function loadReviewWords() {
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(reviewStorageKey) || '[]'
+        );
+
+        reviewWords = new Set(
+            Array.isArray(saved) ? saved : []
+        );
+
+    } catch (error) {
+
+        reviewWords = new Set();
+    }
+}
+
+function saveReviewWords() {
+
+    localStorage.setItem(
+        reviewStorageKey,
+        JSON.stringify([...reviewWords])
+    );
+}
+
+function getReviewList() {
+
+    const words = currentLevel === 'all'
+        ? allWords(vocab)
+        : (vocab[currentLevel] || []).map(w => ({
+            ...w,
+            level: currentLevel
+        }));
+
+    return words.filter(word =>
+        reviewWords.has(getWordKey(word))
+    );
+}
+
+function updateReviewCount() {
+
+    const count = getReviewList().length;
+
+    $('reviewCount').textContent = count;
+
+    $('reviewBtn').disabled =
+        !reviewMode && count === 0;
+
+    $('reviewBtn').textContent = reviewMode
+        ? '← Quay lại học từ vựng'
+        : '↻ Ôn lại từ chưa thuộc';
+
+    $('reviewBtn').classList.toggle(
+        'active',
+        reviewMode
+    );
+}
+
+// ====================================
+// TẠO CÁC TAB HSK
+// ====================================
+
+function buildTabs() {
+
+    if (lessonFilter) {
+
+        $('levelTabs').innerHTML = `
+            <span class="pill" id="lessonPill">
+                Đang tải bài học…
+            </span>
+
+            <button class="tab" id="clearLessonBtn">
+                ✕ Bỏ lọc, học tất cả
+            </button>
+        `;
+
+        $('clearLessonBtn').onclick = () => {
+
+            lessonFilter = null;
+            currentLevel = 'all';
+
+            history.replaceState(
+                null,
+                '',
+                'flashcards.html'
+            );
+
+            buildTabs();
+            buildDeck();
+        };
+
+        return;
+    }
+
+    const tabs = [
+        { id: 'all', label: 'Tất cả' },
+
+        ...LEVELS.map(level => ({
+            id: level,
+            label: LEVEL_LABEL[level]
+        }))
+    ];
+
+    $('levelTabs').innerHTML = tabs.map(tab => `
+
+        <button
+            class="tab ${tab.id === currentLevel ? 'active' : ''}"
+            data-lv="${tab.id}">
+
+            ${tab.label}
+
+        </button>
+
+    `).join('');
+
+    $('levelTabs').querySelectorAll('.tab')
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                currentLevel = button.dataset.lv;
+
+                buildTabs();
+                buildDeck();
+            };
+        });
+}
+
+// ====================================
+// TẠO DANH SÁCH FLASHCARD
+// ====================================
+
+async function buildDeck() {
+
+    const version = ++deckVersion;
+
+    deck = [];
+    idx = 0;
+
+    render();
+
+    if (reviewMode) {
+
+        deck = shuffle(getReviewList());
+
+        render();
+        return;
+    }
+
+    if (lessonFilter) {
+
+        const response = await fetch(
+            'data/lessons.json'
+        );
+
+        if (!response.ok) {
+            throw new Error('Không tải được bài học.');
+        }
+
+        const lessonsData = await response.json();
+
+        if (version !== deckVersion) return;
+
+        const lesson = lessonsData.lessons.find(
+            item => item.id === lessonFilter
+        );
+
+        if (lesson) {
+
+            const pill = $('lessonPill');
+
+            if (pill) {
+
+                pill.textContent =
+                    `${lesson.icon} Bài ${lesson.number}: ${lesson.title_vi}`;
+            }
+
+            deck = shuffle(
+                resolveLessonVocab(lesson, vocab)
+            );
+
+            render();
+            return;
+        }
+    }
+
+    const words = currentLevel === 'all'
+
+        ? allWords(vocab)
+
+        : (vocab[currentLevel] || []).map(word => ({
+            ...word,
+            level: currentLevel
+        }));
+
+    deck = shuffle(words);
+
+    render();
+}
+
+// ====================================
+// HIỂN THỊ FLASHCARD
+// ====================================
+
+function render() {
+
+    const card = $('flashcard');
+
+    card.classList.remove('flipped');
+
+    updateReviewCount();
+
+    const word = deck[idx];
+
+    const flashWrap =
+        document.querySelector('.flash-wrap');
+
+    if (!word) {
+
+        flashWrap.style.display = 'none';
+
+        $('reviewMessage').hidden = false;
+
+        $('reviewMessage').textContent = reviewMode
+
+            ? '🎉 Không còn từ chưa thuộc trong cấp độ này!'
+
+            : 'Chưa có từ vựng để hiển thị.';
+
+        $('progText').textContent = '0 / 0';
+
+        $('progFill').style.width = '0%';
+
+        return;
+    }
+
+    flashWrap.style.display = '';
+
+    $('reviewMessage').hidden = true;
+
+    $('hanziText').textContent = word.hanzi;
+
+    $('pinyinText').textContent = word.pinyin;
+
+    $('meaningText').textContent =
+        shortMeaning(word.meaning, 200);
+
+    $('posPill').textContent =
+        LEVEL_LABEL[word.level] || '';
+
+    const exampleBox = $('exampleBox');
+
+    if (word.example && word.example.cn) {
+
+        $('exampleCn').textContent =
+            word.example.cn;
+
+        $('examplePy').textContent =
+            word.example.py || '';
+
+        $('exampleVi').textContent =
+            word.example.vi || '';
+
+        exampleBox.style.display = 'block';
+
+    } else {
+
+        exampleBox.style.display = 'none';
+    }
+
+    $('progText').textContent =
+        `${idx + 1} / ${deck.length}`;
+
+    $('progFill').style.width =
+        `${((idx + 1) / deck.length) * 100}%`;
+}
+
+// ====================================
+// CHUYỂN TỪ TIẾP THEO
+// ====================================
+
+function nextCard() {
+
+    if (!deck.length) return;
+
+    idx = (idx + 1) % deck.length;
+
+    render();
+}
+
+// ====================================
+// LẬT THẺ VÀ PHÁT ÂM
+// ====================================
+
+$('flashcard').addEventListener('click', () => {
+
+    if (!deck[idx]) return;
+
+    $('flashcard').classList.toggle('flipped');
+});
+
+$('speakFrontBtn').addEventListener('click', event => {
+
+    event.stopPropagation();
+
+    if (deck[idx]) {
+        speakChinese(deck[idx].hanzi);
+    }
+});
+
+$('speakExampleBtn').addEventListener('click', event => {
+
+    event.stopPropagation();
+
+    const example = deck[idx]?.example;
+
+    if (example?.cn) {
+        speakChinese(example.cn, 0.8);
+    }
+});
+
+// ====================================
+// ĐÁNH DẤU ĐÃ THUỘC
+// ====================================
+
+$('knowBtn').addEventListener('click', () => {
+
+    const word = deck[idx];
+
+    if (!word) return;
+
+    markKnown(word.hanzi, true);
+
+    reviewWords.delete(getWordKey(word));
+
+    saveReviewWords();
+
+    toast('Đã đánh dấu thuộc ✓');
+
+    if (reviewMode) {
+
+        deck.splice(idx, 1);
+
+        if (idx >= deck.length) {
+            idx = 0;
+        }
+
+        render();
+
+    } else {
+
+        nextCard();
+    }
+});
+
+// ====================================
+// ĐÁNH DẤU CHƯA THUỘC
+// ====================================
+
+$('unknowBtn').addEventListener('click', () => {
+
+    const word = deck[idx];
+
+    if (!word) return;
+
+    markKnown(word.hanzi, false);
+
+    reviewWords.add(getWordKey(word));
+
+    saveReviewWords();
+
+    toast('Đã lưu vào danh sách cần ôn lại');
+
+    nextCard();
+});
+
+// ====================================
+// CHẾ ĐỘ ÔN TẬP
+// ====================================
+
+$('reviewBtn').addEventListener('click', () => {
+
+    reviewMode = !reviewMode;
+
+    if (reviewMode && lessonFilter) {
+
+        lessonFilter = null;
+
+        currentLevel = 'all';
+
+        history.replaceState(
+            null,
+            '',
+            'flashcards.html'
+        );
+    }
+
+    buildTabs();
+
+    buildDeck();
+});
+
+$('nextBtn').addEventListener('click', nextCard);
+
+$('shuffleBtn').addEventListener('click', buildDeck);
+
+// ====================================
+// KHỞI TẠO
+// ====================================
+
+async function init() {
+
+    $('reviewBtn').disabled = true;
+
+    try {
+
+        const { supabase } =
+            await import('./js/supabase.js');
+
+        const {
+            data: { user },
+            error
+        } = await supabase.auth.getUser();
+
+        if (error || !user || user.is_anonymous) {
+
+            location.replace('login.html');
+
+            return;
+        }
+
+        reviewStorageKey =
+            'hsk_review_words_' + user.id;
+
+        loadReviewWords();
+
+        vocab = await loadVocab();
+
+        buildTabs();
+
+        await buildDeck();
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.querySelector('.flash-wrap')
+            .style.display = 'none';
+
+        $('reviewMessage').hidden = false;
+
+        $('reviewMessage').textContent =
+            'Không tải được từ vựng: ' + error.message;
+    }
+}
+
+init();
+
+</script>
+</body>
+</html>
