@@ -1,18 +1,24 @@
-
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
 
 let questions = [];
 let busy = false;
-let loadVersion = 0;
 
-// ================================
-// THÔNG BÁO
-// ================================
+// Chỉ bật sau khi nâng cấp giao diện học sinh
+const ALLOW_NEW_TYPES_PUBLISH = true;
+
+const typeNames = {
+    multiple_choice: 'Trắc nghiệm',
+    fill_blank: 'Điền từ',
+    sentence_order: 'Sắp xếp câu'
+};
+
+function currentType() {
+    return $('question-type').value;
+}
 
 function message(text, error = false) {
-
     $('question-message').textContent = text;
 
     $('question-message').classList.toggle(
@@ -20,25 +26,99 @@ function message(text, error = false) {
     );
 }
 
-// ================================
-// TẢI DANH SÁCH BÀI HỌC
-// ================================
+function canPublish() {
+    return currentType() === 'multiple_choice'
+        || ALLOW_NEW_TYPES_PUBLISH;
+}
+
+// Khóa thao tác trong lúc xử lý
+
+async function runTask(task) {
+
+    if (busy) return;
+
+    busy = true;
+
+    const controls = [
+        'question-level',
+        'question-lesson',
+        'question-type',
+        'question-add',
+        'question-save',
+        'question-cancel'
+    ];
+
+    controls.forEach(id => {
+        $(id).disabled = true;
+    });
+
+    try {
+        await task();
+    } catch (error) {
+        message(error.message, true);
+    } finally {
+
+        busy = false;
+
+        controls.forEach(id => {
+            $(id).disabled = false;
+        });
+
+        $('question-add').disabled =
+            !$('question-lesson').value;
+    }
+}
+
+// Hiển thị đúng loại câu hỏi
+
+function updateFields() {
+
+    const type = currentType();
+
+    $('multiple-choice-fields').hidden =
+        type !== 'multiple_choice';
+
+    $('fill-blank-fields').hidden =
+        type !== 'fill_blank';
+
+    $('sentence-order-fields').hidden =
+        type !== 'sentence_order';
+
+    ['option-a', 'option-b', 'option-c', 'option-d']
+        .forEach(id => {
+            $(id).required = type === 'multiple_choice';
+        });
+
+    $('fill-answers').required =
+        type === 'fill_blank';
+
+    $('sentence-answers').required =
+        type === 'sentence_order';
+
+    const publishOption = $('question-published')
+        .querySelector('option[value="true"]');
+
+    publishOption.disabled = !canPublish();
+
+    if (!canPublish()) {
+        $('question-published').value = 'false';
+    }
+}
+
+// Tải danh sách bài học
 
 async function loadLessons() {
 
-    const version = ++loadVersion;
+    $('question-form').hidden = true;
 
     const level = Number($('question-level').value);
-
     const select = $('question-lesson');
-
     const oldValue = select.value;
 
     select.replaceChildren();
 
-    $('question-add').disabled = true;
-    $('question-form').hidden = true;
-    $('question-list').replaceChildren();
+    questions = [];
+    renderQuestions();
 
     const { data, error } = await supabase
         .from('lessons')
@@ -46,82 +126,97 @@ async function loadLessons() {
         .eq('level', level)
         .order('lesson_number');
 
-    if (version !== loadVersion) return;
-
-    if (error) {
-        message(error.message, true);
-        return;
-    }
+    if (error) throw error;
 
     if (!data.length) {
 
-        select.add(new Option('Chưa có bài học', ''));
+        select.add(
+            new Option('Chưa có bài học', '')
+        );
 
-        $('question-count').textContent = '0 câu hỏi';
-
-        message('Hãy tạo bài học cho cấp độ này trước.');
-
+        message('Hãy tạo bài học trước.');
         return;
     }
 
-    data.forEach(lesson => {
+    for (const lesson of data) {
 
         select.add(new Option(
             `Bài ${lesson.lesson_number} - ${lesson.title}`,
             lesson.lesson_key
         ));
-    });
+    }
 
     if (data.some(l => l.lesson_key === oldValue)) {
         select.value = oldValue;
     }
-
-    $('question-add').disabled = false;
 
     message('');
 
     await loadQuestions();
 }
 
-// ================================
-// TẢI CÂU HỎI
-// ================================
+// Tải danh sách câu hỏi
 
 async function loadQuestions() {
 
-    const version = ++loadVersion;
-    const lessonKey = $('question-lesson').value;
-
     questions = [];
+
+    $('question-list').replaceChildren();
+    $('question-count').textContent = 'Đang tải...';
+
+    const lessonKey = $('question-lesson').value;
 
     if (!lessonKey) {
         renderQuestions();
         return;
     }
 
-    const { data, error } = await supabase
-        .from('quiz_questions')
-        .select('*')
-        .eq('lesson_key', lessonKey)
-        .eq('question_type', 'multiple_choice')
-        .order('position')
-        .order('id');
+    const pageSize = 500;
 
-    if (version !== loadVersion) return;
+    for (let start = 0; ; start += pageSize) {
 
-    if (error) {
-        message(error.message, true);
-        return;
+        const { data, error } = await supabase
+            .from('quiz_questions')
+            .select('*')
+            .eq('lesson_key', lessonKey)
+            .eq('level', Number($('question-level').value))
+            .eq('question_type', currentType())
+            .order('position')
+            .order('id')
+            .range(start, start + pageSize - 1);
+
+        if (error) {
+            questions = [];
+            renderQuestions();
+            throw error;
+        }
+
+        questions.push(...data);
+
+        if (data.length < pageSize) break;
     }
-
-    questions = data || [];
 
     renderQuestions();
 }
 
-// ================================
-// HIỂN THỊ CÂU HỎI
-// ================================
+// Tạo nút thao tác
+
+function actionButton(label, className, action) {
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = label;
+    button.className = className;
+
+    button.onclick = () => {
+        if (!busy) action();
+    };
+
+    return button;
+}
+
+// Hiển thị bảng câu hỏi
 
 function renderQuestions() {
 
@@ -130,7 +225,7 @@ function renderQuestions() {
     tbody.replaceChildren();
 
     $('question-count').textContent =
-        `${questions.length} câu hỏi`;
+        `${questions.length} câu hỏi - ${typeNames[currentType()]}`;
 
     if (!questions.length) {
 
@@ -144,26 +239,26 @@ function renderQuestions() {
         return;
     }
 
-    questions.forEach(question => {
+    for (const q of questions) {
 
         const row = tbody.insertRow();
 
         row.insertCell().textContent =
-            `Câu ${question.position}`;
+            `Câu ${q.position}`;
 
         row.insertCell().textContent =
-            question.question;
+            q.question;
 
         row.insertCell().textContent =
-            question.points;
+            q.points;
 
         const status = document.createElement('span');
 
-        status.className = question.published
+        status.className = q.published
             ? 'lesson-status-published'
             : 'lesson-status-draft';
 
-        status.textContent = question.published
+        status.textContent = q.published
             ? 'Đã xuất bản'
             : 'Bản nháp';
 
@@ -171,39 +266,32 @@ function renderQuestions() {
 
         const actions = row.insertCell();
 
-        const edit = document.createElement('button');
-
-        edit.type = 'button';
-        edit.textContent = 'Sửa';
-        edit.className = 'lesson-edit';
-
-        edit.onclick = () => editQuestion(question);
-
-        const toggle = document.createElement('button');
-
-        toggle.type = 'button';
-
-        toggle.textContent = question.published
-            ? 'Ẩn'
-            : 'Xuất bản';
-
-        toggle.className = question.published
-            ? 'lesson-hide'
-            : 'lesson-publish';
-
-        toggle.onclick = () => togglePublish(question);
+        actions.className = 'question-table-actions';
 
         actions.append(
-            edit,
-            document.createTextNode(' '),
-            toggle
+
+            actionButton(
+                'Sửa',
+                'lesson-edit',
+                () => editQuestion(q)
+            ),
+
+            actionButton(
+                q.published ? 'Ẩn' : 'Xuất bản',
+                q.published ? 'lesson-hide' : 'lesson-publish',
+                () => togglePublish(q)
+            ),
+
+            actionButton(
+                'Xóa',
+                'question-delete',
+                () => deleteQuestion(q)
+            )
         );
-    });
+    }
 }
 
-// ================================
-// TẠO CÂU HỎI
-// ================================
+// Tạo câu hỏi mới
 
 function newQuestion() {
 
@@ -214,16 +302,18 @@ function newQuestion() {
     $('question-id').value = '';
 
     $('question-form-title').textContent =
-        'Tạo câu hỏi mới';
+        'Tạo câu hỏi - ' + typeNames[currentType()];
 
-    const nextPosition = Math.max(
-        0,
-        ...questions.map(q => Number(q.position) || 0)
-    ) + 1;
-
-    $('question-position').value = nextPosition;
+    $('question-position').value =
+        Math.max(0, ...questions.map(
+            q => Number(q.position) || 0
+        )) + 1;
 
     $('question-points').value = 1;
+
+    $('question-published').value = 'false';
+
+    updateFields();
 
     $('question-form').hidden = false;
 
@@ -232,117 +322,236 @@ function newQuestion() {
     $('question-text').focus();
 }
 
-// ================================
-// SỬA CÂU HỎI
-// ================================
+// Lấy đáp án từ Supabase
 
-async function editQuestion(question) {
-
-    if (busy) return;
-
-    const lessonKey = $('question-lesson').value;
+async function getAnswerKey(id) {
 
     const { data, error } = await supabase
         .from('quiz_answer_keys')
-        .select('correct_option, explanation')
-        .eq('question_id', question.id)
+        .select('correct_option, accepted_answers, explanation')
+        .eq('question_id', id)
         .single();
 
-    if (lessonKey !== $('question-lesson').value) return;
+    if (error) throw error;
 
-    if (error) {
-        message(error.message, true);
-        return;
-    }
-
-    $('question-id').value = question.id;
-    $('question-text').value = question.question;
-
-    $('option-a').value = question.options[0] || '';
-    $('option-b').value = question.options[1] || '';
-    $('option-c').value = question.options[2] || '';
-    $('option-d').value = question.options[3] || '';
-
-    $('question-correct').value = data.correct_option;
-
-    $('question-explanation').value =
-        data.explanation || '';
-
-    $('question-position').value = question.position;
-    $('question-points').value = question.points;
-
-    $('question-published').value =
-        String(question.published);
-
-    $('question-form-title').textContent =
-        'Chỉnh sửa câu hỏi';
-
-    $('question-form').hidden = false;
-
-    message('');
+    return data;
 }
 
-// ================================
-// LƯU CÂU HỎI
-// ================================
+// Sửa câu hỏi
 
-async function saveQuestion(event) {
+function editQuestion(q) {
 
-    event.preventDefault();
+    return runTask(async () => {
 
-    if (busy) return;
+        const answer = await getAnswerKey(q.id);
 
-    const options = [
-        $('option-a').value.trim(),
-        $('option-b').value.trim(),
-        $('option-c').value.trim(),
-        $('option-d').value.trim()
-    ];
+        $('question-form').reset();
+
+        $('question-id').value = q.id;
+
+        $('question-text').value = q.question;
+
+        $('question-position').value = q.position;
+
+        $('question-points').value = q.points;
+
+        $('question-explanation').value =
+            answer.explanation || '';
+
+        $('question-published').value =
+            String(q.published);
+
+        if (q.question_type === 'multiple_choice') {
+
+            $('option-a').value = q.options[0] || '';
+            $('option-b').value = q.options[1] || '';
+            $('option-c').value = q.options[2] || '';
+            $('option-d').value = q.options[3] || '';
+
+            $('question-correct').value =
+                answer.correct_option ?? '';
+
+        } else if (q.question_type === 'fill_blank') {
+
+            $('fill-answers').value =
+                (answer.accepted_answers || []).join('\n');
+
+        } else if (q.question_type === 'sentence_order') {
+
+            $('sentence-answers').value =
+                (answer.accepted_answers?.[0] || [])
+                    .join(' / ');
+        }
+
+        $('question-form-title').textContent =
+            'Chỉnh sửa câu hỏi';
+
+        updateFields();
+
+        $('question-form').hidden = false;
+
+        message('');
+    });
+}
+
+// Đảo thứ tự từ vựng
+
+function shuffleWords(words) {
+
+    const result = [...words];
+
+    for (let i = result.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] =
+            [result[j], result[i]];
+    }
+
+    // Tránh hiện nguyên câu đúng nếu có thể
+
+    if (JSON.stringify(result) === JSON.stringify(words)) {
+
+        const j = result.findIndex(
+            word => word !== result[0]
+        );
+
+        if (j > 0) {
+            [result[0], result[j]] =
+                [result[j], result[0]];
+        }
+    }
+
+    return result;
+}
+
+// Chuẩn bị nội dung và đáp án
+
+function buildPayload() {
+
+    const type = currentType();
 
     const question = $('question-text').value.trim();
 
-    if (!question || options.some(option => !option)) {
-
-        message('Vui lòng nhập đầy đủ nội dung.', true);
-
-        return;
+    if (!question) {
+        throw new Error('Hãy nhập nội dung câu hỏi.');
     }
 
-    const position = Number($('question-position').value);
-    const points = Number($('question-points').value);
+    let options = [];
+    let acceptedAnswers = [];
+    let correctOption = null;
+
+    if (type === 'multiple_choice') {
+
+        options = [
+            $('option-a').value.trim(),
+            $('option-b').value.trim(),
+            $('option-c').value.trim(),
+            $('option-d').value.trim()
+        ];
+
+        if (options.some(o => !o)) {
+            throw new Error('Hãy nhập đủ 4 đáp án.');
+        }
+
+        if (new Set(options).size !== 4) {
+            throw new Error('Các lựa chọn không được trùng nhau.');
+        }
+
+        if ($('question-correct').value === '') {
+            throw new Error('Hãy chọn đáp án đúng.');
+        }
+
+        correctOption =
+            Number($('question-correct').value);
+
+    } else if (type === 'fill_blank') {
+
+        acceptedAnswers = [
+            ...new Set(
+                $('fill-answers').value
+                    .split('\n')
+                    .map(a => a.trim())
+                    .filter(Boolean)
+            )
+        ];
+
+        if (!acceptedAnswers.length) {
+            throw new Error('Hãy nhập đáp án điền từ.');
+        }
+
+    } else if (type === 'sentence_order') {
+
+        const words = $('sentence-answers').value
+            .split('/')
+            .map(w => w.trim())
+            .filter(Boolean);
+
+        if (words.length < 2) {
+
+            throw new Error(
+                'Nhập ít nhất 2 từ, phân cách bằng dấu /.'
+            );
+        }
+
+        acceptedAnswers = [words];
+        options = shuffleWords(words);
+    }
+
+    const position =
+        Number($('question-position').value);
+
+    const points =
+        Number($('question-points').value);
 
     if (
         !Number.isInteger(position) || position < 1 ||
         !Number.isInteger(points) || points < 1
     ) {
-        message('Thứ tự và điểm phải là số nguyên dương.', true);
-        return;
+        throw new Error('Thứ tự và điểm phải là số nguyên dương.');
     }
 
-    busy = true;
+    return {
 
-    $('question-save').disabled = true;
-    $('question-level').disabled = true;
-    $('question-lesson').disabled = true;
+        p_id: $('question-id').value || null,
 
-    try {
+        p_lesson_key: $('question-lesson').value,
+
+        p_question_type: type,
+
+        p_question: question,
+
+        p_options: options,
+
+        p_correct_option: correctOption,
+
+        p_accepted_answers: acceptedAnswers,
+
+        p_explanation:
+            $('question-explanation').value.trim(),
+
+        p_position: position,
+
+        p_points: points,
+
+        p_published: canPublish() &&
+            $('question-published').value === 'true'
+    };
+}
+
+// Lưu câu hỏi
+
+function saveQuestion(event) {
+
+    event.preventDefault();
+
+    return runTask(async () => {
+
+        const payload = buildPayload();
 
         const { error } = await supabase.rpc(
-            'admin_save_question',
-            {
-                p_id: $('question-id').value || null,
-                p_lesson_key: $('question-lesson').value,
-                p_question: question,
-                p_options: options,
-                p_correct_option:
-                    Number($('question-correct').value),
-                p_explanation:
-                    $('question-explanation').value.trim(),
-                p_position: position,
-                p_points: points,
-                p_published:
-                    $('question-published').value === 'true'
-            }
+            'admin_save_question_v2',
+            payload
         );
 
         if (error) throw error;
@@ -351,109 +560,133 @@ async function saveQuestion(event) {
 
         $('question-form').hidden = true;
 
-        message('Lưu câu hỏi thành công!');
-
         await loadQuestions();
 
-    } catch (error) {
-
-        message('Lỗi: ' + error.message, true);
-
-    } finally {
-
-        busy = false;
-
-        $('question-save').disabled = false;
-        $('question-level').disabled = false;
-        $('question-lesson').disabled = false;
-    }
+        message('Lưu câu hỏi thành công!');
+    });
 }
 
-// ================================
-// XUẤT BẢN / ẨN
-// ================================
+// Xuất bản hoặc ẩn câu hỏi
 
-async function togglePublish(question) {
+function togglePublish(q) {
 
-    if (busy) return;
+    if (!q.published && !canPublish()) {
 
-    if (!confirm('Bạn muốn thay đổi trạng thái câu hỏi?')) {
+        message(
+            'Dạng bài này chưa thể xuất bản. ' +
+            'Cần nâng cấp giao diện học sinh trước.',
+            true
+        );
+
         return;
     }
 
-    busy = true;
+    if (!confirm('Thay đổi trạng thái câu hỏi này?')) {
+        return;
+    }
 
-    try {
+    return runTask(async () => {
 
-        const next = !question.published;
+        const answer = await getAnswerKey(q.id);
 
-        if (next) {
-
-            const { data, error } = await supabase
-                .from('quiz_answer_keys')
-                .select('correct_option')
-                .eq('question_id', question.id)
-                .single();
-
-            if (error) throw error;
-
-            if (
-                !Number.isInteger(data.correct_option) ||
-                data.correct_option < 0 ||
-                data.correct_option > 3
-            ) {
-                throw new Error('Chưa có đáp án đúng hợp lệ.');
+        const { error } = await supabase.rpc(
+            'admin_save_question_v2',
+            {
+                p_id: q.id,
+                p_lesson_key: q.lesson_key,
+                p_question_type: q.question_type,
+                p_question: q.question,
+                p_options: q.options,
+                p_correct_option: answer.correct_option,
+                p_accepted_answers:
+                    answer.accepted_answers || [],
+                p_explanation: answer.explanation || '',
+                p_position: q.position,
+                p_points: q.points,
+                p_published: !q.published
             }
-        }
+        );
+
+        if (error) throw error;
+
+        $('question-form').hidden = true;
+
+        await loadQuestions();
+
+        message('Đã cập nhật trạng thái!');
+    });
+}
+
+// Xóa câu hỏi
+
+function deleteQuestion(q) {
+
+    if (!confirm(
+        'Bạn có chắc chắn muốn xóa vĩnh viễn câu hỏi này?'
+    )) {
+        return;
+    }
+
+    return runTask(async () => {
 
         const { error } = await supabase
             .from('quiz_questions')
-            .update({
-                published: next
-            })
-            .eq('id', question.id)
+            .delete()
+            .eq('id', q.id)
             .select('id')
             .single();
 
         if (error) throw error;
 
-        message('Đã cập nhật trạng thái!');
+        $('question-form').hidden = true;
 
         await loadQuestions();
 
-    } catch (error) {
-
-        message(error.message, true);
-
-    } finally {
-
-        busy = false;
-    }
+        message('Đã xóa câu hỏi!');
+    });
 }
 
-// ================================
-// KHỞI TẠO
-// ================================
+// Khởi tạo trang Admin
 
 async function initQuiz() {
 
-    const { data: { user }, error: authError } =
-        await supabase.auth.getUser();
+    const {
+        data: { user },
+        error: authError
+    } = await supabase.auth.getUser();
 
-    if (authError || !user || user.is_anonymous) return;
+    if (authError || !user || user.is_anonymous) {
+        return;
+    }
 
     const { data: isAdmin, error } =
         await supabase.rpc('is_admin');
 
-    if (error || isAdmin !== true) return;
+    if (error || isAdmin !== true) {
+        return;
+    }
 
-    $('question-level').onchange = loadLessons;
+    $('question-level').onchange =
+        () => runTask(loadLessons);
 
     $('question-lesson').onchange = () => {
 
         $('question-form').hidden = true;
+
         message('');
-        loadQuestions();
+
+        runTask(loadQuestions);
+    };
+
+    $('question-type').onchange = () => {
+
+        $('question-form').hidden = true;
+
+        updateFields();
+
+        message('');
+
+        runTask(loadQuestions);
     };
 
     $('question-add').onclick = newQuestion;
@@ -471,7 +704,7 @@ async function initQuiz() {
 
         if (!$('quiz').hidden && !busy) {
 
-            loadLessons();
+            runTask(loadLessons);
         }
     });
 
@@ -480,7 +713,9 @@ async function initQuiz() {
         attributeFilter: ['hidden']
     });
 
-    await loadLessons();
+    updateFields();
+
+    await runTask(loadLessons);
 }
 
 initQuiz().catch(error => {
