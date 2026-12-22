@@ -1,0 +1,277 @@
+
+.lesson-quiz-page [hidden] {
+    display: none !important;
+}
+
+.quiz-setup {
+    max-width: 580px;
+    margin-top: 20px;
+}
+
+.quiz-setup select {
+    width: 100%;
+    padding: 14px;
+    margin: 15px 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    color: #1b1b2f;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+#lessonDescription {
+    margin-bottom: 20px;
+    color: #64748b;
+}
+
+#currentLessonTitle {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+}
+
+#questionText {
+    font-size: 26px;
+    line-height: 1.6;
+    font-weight: 600;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lesson-quiz-page .flash-progress {
+    margin-bottom: 20px;
+}
+
+.lesson-quiz-page .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 18px;
+    width: 100%;
+    border: 2px solid #e6e2d6;
+    background: white;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #1b1b2f;
+}
+
+.lesson-quiz-page .quiz-opt:hover {
+    border-color: #e24c34;
+}
+
+.lesson-quiz-page .quiz-opt.selected {
+    background: #fff0eb;
+    border-color: #e24c34;
+}
+
+.quiz-option-letter {
+    min-width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.quiz-opt.selected .quiz-option-letter {
+    background: #e24c34;
+    color: white;
+}
+
+.quiz-navigation {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.quiz-navigation button {
+    flex: 1;
+}
+
+.lesson-quiz-page button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.quiz-result {
+    padding: 30px;
+    text-align: center;
+}
+
+.quiz-result .score {
+    color: #159e7a;
+    font-size: 62px;
+    font-weight: 800;
+    margin: 20px 0 5px;
+}
+
+.quiz-result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.quiz-result-stats div {
+    background: #f8fafc;
+    padding: 15px 8px;
+    border-radius: 10px;
+}
+
+.quiz-result-stats strong {
+    display: block;
+    font-size: 26px;
+}
+
+.quiz-result-stats span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+#resultCorrect {
+    color: #159e7a;
+}
+
+#resultWrong {
+    color: #dc2626;
+}
+
+#resultView .btn {
+    margin-top: 12px;
+}
+
+#quizMessage {
+    color: #64748b;
+    margin: 12px 0;
+}
+
+#quizMessage.quiz-error {
+    color: #dc2626;
+}
+
+@media (max-width: 600px) {
+    #questionText {
+        font-size: 22px;
+    }
+
+    .quiz-navigation button {
+        font-size: 13px;
+    }
+
+    .quiz-result {
+        padding: 20px;
+    }
+}
+/* CHỌN DẠNG BÀI TẬP */
+
+.exercise-type-select {
+    margin: 20px 0;
+}
+
+.exercise-type-select label {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ĐIỀN TỪ */
+
+.fill-answer-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    font-size: 26px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    color: #1b1b2f;
+    font-family: inherit;
+}
+
+.fill-answer-input:focus {
+    outline: none;
+    border-color: #e24c34;
+    box-shadow: 0 0 0 3px #fff0eb;
+}
+
+/* SẮP XẾP CÂU */
+
+.sentence-instruction {
+    font-size: 15px;
+    color: #64748b;
+}
+
+.sentence-answer-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 90px;
+    padding: 18px;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    background: #f8fafc;
+    margin: 10px 0;
+}
+
+.sentence-placeholder {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.sentence-word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 0;
+}
+
+.word-chip {
+    padding: 12px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    color: #1b1b2f;
+    font-size: 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.word-chip:hover:not(:disabled) {
+    background: #fff0eb;
+    border-color: #e24c34;
+}
+
+.selected-word {
+    background: #e24c34;
+    border-color: #e24c34;
+    color: white;
+}
+
+.selected-word:hover:not(:disabled) {
+    background: #c8412b;
+    color: white;
+}
+
+.word-chip:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .word-chip {
+        font-size: 20px;
+        padding: 10px 14px;
+    }
+
+    .fill-answer-input {
+        font-size: 22px;
+    }
+}

@@ -389,14 +389,12 @@
     <div class="panel lesson-admin">
 
         <div class="lesson-toolbar">
-
             <h2>Quản lý bài tập</h2>
 
             <button id="question-add"
                 class="lesson-primary" type="button">
                 + Tạo câu hỏi
             </button>
-
         </div>
 
         <div class="lesson-filters">
@@ -409,46 +407,101 @@
             </select>
 
             <select id="question-lesson"></select>
+            
+
+            <select id="question-type">  
+                <option value="multiple_choice">
+                    Trắc nghiệm
+                </option>
+                <option value="fill_blank">
+                    Điền từ
+                </option>
+                <option value="sentence_order">
+                    Sắp xếp câu
+                </option>
+            </select>
 
         </div>
 
         <p id="question-count"></p>
-
         <p id="question-message" role="status"></p>
 
         <form id="question-form" hidden>
 
-            <h3 id="question-form-title">Tạo câu hỏi mới</h3>
+            <h3 id="question-form-title">
+                Tạo câu hỏi mới
+            </h3>
 
             <input type="hidden" id="question-id">
 
             <label>Nội dung câu hỏi</label>
 
-            <textarea id="question-text" rows="3"
-                placeholder="Nhập câu hỏi..." required></textarea>
+            <textarea id="question-text"
+                rows="3"
+                placeholder="Nhập nội dung câu hỏi..."
+                required></textarea>
 
-            <label>Đáp án A</label>
-            <input id="option-a" required>
+            <!-- TRẮC NGHIỆM -->
 
-            <label>Đáp án B</label>
-            <input id="option-b" required>
+            <div id="multiple-choice-fields">
 
-            <label>Đáp án C</label>
-            <input id="option-c" required>
+                <label>Đáp án A</label>
+                <input id="option-a">
 
-            <label>Đáp án D</label>
-            <input id="option-d" required>
+                <label>Đáp án B</label>
+                <input id="option-b">
 
-            <label>Đáp án đúng</label>
+                <label>Đáp án C</label>
+                <input id="option-c">
 
-            <select id="question-correct">
+                <label>Đáp án D</label>
+                <input id="option-d">
 
-                <option value="0">A</option>
-                <option value="1">B</option>
-                <option value="2">C</option>
-                <option value="3">D</option>
+                <label>Đáp án đúng</label>
 
-            </select>
+                <select id="question-correct">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                </select>
+
+            </div>
+
+            <!-- ĐIỀN TỪ -->
+
+            <div id="fill-blank-fields" hidden>
+
+                <label>Đáp án được chấp nhận</label>
+
+                <textarea id="fill-answers"
+                    rows="4"
+                    placeholder="Mỗi đáp án một dòng"></textarea>
+
+                <p class="question-hint">
+                    Nếu có nhiều đáp án đúng,
+                    hãy nhập mỗi đáp án trên một dòng.
+                </p>
+
+            </div>
+
+            <!-- SẮP XẾP CÂU -->
+
+            <div id="sentence-order-fields" hidden>
+
+                <label>Câu đúng theo thứ tự</label>
+
+                <textarea id="sentence-answers"
+                    rows="3"
+                    placeholder="我 / 学习 / 汉语"></textarea>
+
+                <p class="question-hint">
+                    Phân cách từng từ hoặc cụm từ
+                    bằng dấu /. Hệ thống sẽ tự đảo
+                    thứ tự các từ.
+                </p>
+
+            </div>
 
             <label>Giải thích đáp án</label>
 
@@ -457,31 +510,33 @@
 
             <label>Thứ tự câu hỏi</label>
 
-            <input type="number" id="question-position"
+            <input type="number"
+                id="question-position"
                 min="1" value="1" required>
 
             <label>Điểm số</label>
 
-            <input type="number" id="question-points"
+            <input type="number"
+                id="question-points"
                 min="1" value="1" required>
 
             <label>Trạng thái</label>
 
             <select id="question-published">
-
                 <option value="false">Bản nháp</option>
                 <option value="true">Xuất bản</option>
-
             </select>
 
             <div class="lesson-actions">
 
-                <button type="button" id="question-cancel">
+                <button type="button"
+                    id="question-cancel">
                     Hủy
                 </button>
 
                 <button type="submit"
-                    class="lesson-primary" id="question-save">
+                    class="lesson-primary"
+                    id="question-save">
                     Lưu câu hỏi
                 </button>
 
@@ -512,14 +567,6 @@
     </div>
 
 </section>
-
-
-        <section id="statistics" class="admin-page" hidden>
-            <div class="panel">
-                <h2>Thống kê học tập</h2>
-                <p>Chức năng đang được xây dựng.</p>
-            </div>
-        </section>
 
     </main>
 <dialog id="create-user-modal">
