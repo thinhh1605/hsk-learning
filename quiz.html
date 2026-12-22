@@ -1,228 +1,326 @@
-
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
 
     <title>Học HSK — Bài tập</title>
 
     <link rel="icon" href="data:,">
+
     <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="css/quiz.css?v=4">
 
     <style>
-        html { visibility: hidden; }
+
+        html {
+            visibility: hidden;
+        }
+
     </style>
 
     <script type="module"
         src="./js/auth-guard.js"></script>
+
 </head>
 
 <body data-page="quiz"
     data-navhint="Làm bài tập theo từng cấp độ HSK.">
 
-<div class="app-shell">
+    <div class="app-shell">
 
-    <aside class="sidebar" id="sidebarSlot"></aside>
+        <aside class="sidebar" id="sidebarSlot"></aside>
 
-    <main class="main lesson-quiz-page">
+        <main class="main lesson-quiz-page">
 
-        <div class="page-head">
-            <div>
-                <span class="eyebrow">Bài tập</span>
-                <h1>Luyện tập tiếng Trung</h1>
-                <p class="sub">
-                    Chọn cấp độ và bài học để bắt đầu.
-                </p>
-            </div>
-        </div>
+            <div class="page-head">
 
-        <p id="quizMessage" role="status"></p>
+                <div>
 
-        <!-- CHỌN BÀI HỌC -->
+                    <span class="eyebrow">Bài tập</span>
 
-        <div id="setupView">
+                    <h1>Luyện tập tiếng Trung</h1>
 
-            <div class="tabs" id="levelTabs">
+                    <p class="sub">
 
-                <button class="tab active" data-level="1">
-                    HSK 1
-                </button>
+                        Chọn cấp độ, bài học và dạng bài tập
+                        để bắt đầu.
 
-                <button class="tab" data-level="2">
-                    HSK 2
-                </button>
-
-                <button class="tab" data-level="3">
-                    HSK 3
-                </button>
-
-                <button class="tab" data-level="4">
-                    HSK 4
-                </button>
-
-            </div>
-
-            <div class="card pad-lg quiz-setup">
-
-                <h2>Chọn bài học</h2>
-
-                <select id="lessonSelect">
-                    <option value="">Đang tải...</option>
-                </select>
-
-                <p id="lessonDescription"></p>
-                <div class="exercise-type-select">
-
-    <label for="exerciseType">
-        Chọn dạng bài tập
-    </label>
-
-    <select id="exerciseType">
-
-        <option value="multiple_choice">
-            Trắc nghiệm
-        </option>
-
-        <option value="fill_blank">
-            Điền từ
-        </option>
-
-        <option value="sentence_order">
-            Sắp xếp câu
-        </option>
-
-    </select>
-
-</div>
-
-                <button id="startBtn"
-                    class="btn btn-primary btn-lg btn-block"
-                    disabled>
-                    Bắt đầu làm bài
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- GIAO DIỆN LÀM BÀI -->
-
-        <div id="quizView" class="quiz-wrap" hidden>
-
-            <h2 id="currentLessonTitle"></h2>
-
-            <div class="flash-progress">
-
-                <span id="qProgText"></span>
-
-                <div class="track">
-                    <div class="fill" id="qProgFill"></div>
-                </div>
-
-                <span id="answeredCount" class="pill"></span>
-
-            </div>
-
-            <div class="card quiz-q">
-
-                <div class="quiz-instruction"
-                    id="questionPoints"></div>
-
-                <div id="questionText"></div>
-
-            </div>
-
-            <div class="quiz-options" id="qOptions"></div>
-
-            <div class="quiz-navigation">
-
-                <button id="prevBtn"
-                    class="btn btn-outline">
-                    ← Câu trước
-                </button>
-
-                <button id="nextBtn"
-                    class="btn btn-primary">
-                    Câu tiếp →
-                </button>
-
-                <button id="submitBtn"
-                    class="btn btn-primary" hidden>
-                    Nộp bài
-                </button>
-
-            </div>
-
-            <button id="exitBtn"
-                class="btn btn-outline btn-block">
-                Thoát bài tập
-            </button>
-
-        </div>
-
-        <!-- KẾT QUẢ LÀM BÀI -->
-
-        <div id="resultView" class="quiz-wrap" hidden>
-
-            <div class="card quiz-result">
-
-                <div class="eyebrow">Hoàn thành bài tập</div>
-
-                <h2 id="resultTitle"></h2>
-
-                <div class="score" id="resultScore"></div>
-
-                <p id="resultPercentage"></p>
-
-                <div class="quiz-result-stats">
-
-                    <div>
-                        <strong id="resultCorrect">0</strong>
-                        <span>Câu đúng</span>
-                    </div>
-
-                    <div>
-                        <strong id="resultWrong">0</strong>
-                        <span>Câu sai</span>
-                    </div>
-
-                    <div>
-                        <strong id="resultTotal">0</strong>
-                        <span>Tổng số câu</span>
-                    </div>
+                    </p>
 
                 </div>
 
-                <p id="resultMsg"></p>
+            </div>
 
-                <button id="retryBtn"
-                    class="btn btn-primary btn-block">
-                    Chọn bài học / Làm lại
-                </button>
+            <p id="quizMessage" role="status"></p>
 
-                <a href="progress.html"
+            <!-- CHỌN CẤP ĐỘ VÀ BÀI HỌC -->
+
+            <div id="setupView">
+
+                <div class="tabs" id="levelTabs">
+
+                    <button type="button"
+                        class="tab active" data-level="1">
+                        HSK 1
+                    </button>
+
+                    <button type="button"
+                        class="tab" data-level="2">
+                        HSK 2
+                    </button>
+
+                    <button type="button"
+                        class="tab" data-level="3">
+                        HSK 3
+                    </button>
+
+                    <button type="button"
+                        class="tab" data-level="4">
+                        HSK 4
+                    </button>
+
+                </div>
+
+                <div class="card pad-lg quiz-setup">
+
+                    <h2>Chọn bài học</h2>
+
+                    <select id="lessonSelect"
+                        aria-label="Chọn bài học">
+
+                        <option value="">
+                            Đang tải...
+                        </option>
+
+                    </select>
+
+                    <p id="lessonDescription"></p>
+
+                    <!-- CHỌN DẠNG BÀI TẬP -->
+
+                    <div class="exercise-type-select">
+
+                        <label for="exerciseType">
+                            Chọn dạng bài tập
+                        </label>
+
+                        <select id="exerciseType">
+
+                            <option value="multiple_choice">
+                                Trắc nghiệm
+                            </option>
+
+                            <option value="fill_blank">
+                                Điền từ
+                            </option>
+
+                            <option value="sentence_order">
+                                Sắp xếp câu
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="button"
+                        id="startBtn"
+                        class="btn btn-primary btn-lg btn-block"
+                        disabled>
+
+                        Bắt đầu làm bài
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- GIAO DIỆN LÀM BÀI -->
+
+            <div id="quizView"
+                class="quiz-wrap" hidden>
+
+                <h2 id="currentLessonTitle"></h2>
+
+                <!-- TIẾN ĐỘ LÀM BÀI -->
+
+                <div class="flash-progress">
+
+                    <span id="qProgText"></span>
+
+                    <div class="track">
+
+                        <div class="fill"
+                            id="qProgFill">
+                        </div>
+
+                    </div>
+
+                    <span id="answeredCount"
+                        class="pill">
+                    </span>
+
+                </div>
+
+                <!-- NỘI DUNG CÂU HỎI -->
+
+                <div class="card quiz-q">
+
+                    <div class="quiz-instruction"
+                        id="questionPoints">
+                    </div>
+
+                    <div id="questionText"></div>
+
+                </div>
+
+                <!-- KHU VỰC TRẢ LỜI -->
+
+                <div class="quiz-options"
+                    id="qOptions">
+                </div>
+
+                <!-- ĐIỀU HƯỚNG CÂU HỎI -->
+
+                <div class="quiz-navigation">
+
+                    <button type="button"
+                        id="prevBtn"
+                        class="btn btn-outline">
+
+                        ← Câu trước
+
+                    </button>
+
+                    <button type="button"
+                        id="nextBtn"
+                        class="btn btn-primary">
+
+                        Câu tiếp →
+
+                    </button>
+
+                    <button type="button"
+                        id="submitBtn"
+                        class="btn btn-primary" hidden>
+
+                        Nộp bài
+
+                    </button>
+
+                </div>
+
+                <button type="button"
+                    id="exitBtn"
                     class="btn btn-outline btn-block">
-                    Xem tiến độ
-                </a>
+
+                    Thoát bài tập
+
+                </button>
 
             </div>
 
-        </div>
+            <!-- KẾT QUẢ LÀM BÀI -->
 
-    </main>
+            <div id="resultView"
+                class="quiz-wrap" hidden>
 
-</div>
+                <div class="card quiz-result">
 
-<nav class="bottom-nav" id="bottomNavSlot"></nav>
+                    <div class="eyebrow">
+                        Hoàn thành bài tập
+                    </div>
 
-<script src="js/nav.js"></script>
-<script src="js/app.js"></script>
+                    <h2 id="resultTitle"></h2>
 
-<script type="module"
-    src="./js/lesson-quiz.js?v=5"></script>
+                    <div class="score"
+                        id="resultScore">
+                    </div>
+
+                    <p id="resultPercentage"></p>
+
+                    <div class="quiz-result-stats">
+
+                        <div>
+
+                            <strong id="resultCorrect">
+                                0
+                            </strong>
+
+                            <span>Câu đúng</span>
+
+                        </div>
+
+                        <div>
+
+                            <strong id="resultWrong">
+                                0
+                            </strong>
+
+                            <span>Câu sai</span>
+
+                        </div>
+
+                        <div>
+
+                            <strong id="resultTotal">
+                                0
+                            </strong>
+
+                            <span>Tổng số câu</span>
+
+                        </div>
+
+                    </div>
+
+                    <p id="resultMsg"></p>
+
+                    <button type="button"
+                        id="retryBtn"
+                        class="btn btn-primary btn-block">
+
+                        Chọn bài học / Làm lại
+
+                    </button>
+
+                    <a href="progress.html"
+                        class="btn btn-outline btn-block">
+
+                        Xem tiến độ
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- THANH ĐIỀU HƯỚNG -->
+
+    <nav class="bottom-nav"
+        id="bottomNavSlot">
+    </nav>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="js/nav.js"></script>
+
+    <script src="js/app.js"></script>
+
+    <!-- HỆ THỐNG 3 DẠNG BÀI TẬP MỚI -->
+
+    <script type="module"
+        src="./js/lesson-quiz-v2.js"></script>
 
 </body>
+
 </html>
